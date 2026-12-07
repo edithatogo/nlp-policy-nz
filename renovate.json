@@ -80,7 +80,7 @@
   "separateMultipleMajor": false,
   "separateMinorPatch": true,
   "dependencyDashboard": false,
-  "suppressNotifications": ["prEditedNotification", "prAutomergedNotification"],
+  "suppressNotifications": ["prEditedNotification"],
   "rebaseWhen": "behind-base-branch",
   "platformAutomerge": true,
   "ignoreTests": false
