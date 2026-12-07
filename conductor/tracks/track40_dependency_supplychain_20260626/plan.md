@@ -15,3 +15,10 @@
 | 5 | Configure severity thresholds and failure policies | [x] | conductor_orchestrator |
 | 6 | Test that Dependabot opens sample PR and CI scans correctly | [x] | conductor_orchestrator |
 | 7 | Document dependency workflow in CONTRIBUTING.md | [x] | conductor_orchestrator |
+
+## Dependency-provider reconciliation — 7 December 2026
+
+- [~] Correct Renovate's unsupported notification option (#356). Validate the exact configuration with Renovate and run ordinary repository checks before merge.
+- [ ] Review branch-automerge, shared preset/manager coverage, publication and mirror side effects before activating the repaired config. Establish actual hosted Renovate first-run evidence; only then reconcile competing Dependabot configuration and existing PRs with edithatogo/repository-standards#2.
+
+The historical tasks above are not rewritten as migration acceptance. Master push selects publication/mirror workflows, so the repair is a draft candidate only; no merge, deployment, mirror sync or provider activation is accepted.
