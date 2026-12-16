@@ -77,3 +77,14 @@ No generated Pixi lock is claimed yet. The PR stays draft pending successful
 native lock generation, review of its resolved versions, and the existing
 frozen-install, regression, audit and platform gates. Remove the temporary
 resolver workflow after committing the qualified generated artifact.
+
+
+### Current base integration
+
+Integrated master `c7635be4019f938769a345ec446d2352bc3e37f0`, preserving its
+fast-uri 3.1.7 remediation. The merge had no conflicts. Native npm
+`install --package-lock-only --ignore-scripts --no-audit --no-fund` passed
+on the resulting docs manifest/lock; its only resolution change relative to
+the previous PR head is the base branch's fast-uri 3.1.5 to 3.1.7 update.
+The production Pixi candidate still requires the hosted native resolver and
+all existing validation gates before this draft is ready.
