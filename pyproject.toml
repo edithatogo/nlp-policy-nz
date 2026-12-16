@@ -43,7 +43,7 @@ nlp-policy-nz = "nlp_policy_nz.cli.main:main"
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0.2",
-    "pytest-cov>=7.1.0",
+    "pytest-cov>=5.0.0,<6",
     "hypothesis>=6.90",
     "mutatest>=3.0",
     "ruff>=0.3.0",
