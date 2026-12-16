@@ -28,13 +28,15 @@ torch = { version = ">=2.14.1", env-markers = "python_version < '3.14'" }
 bitsandbytes = { version = ">=0.50.2", env-markers = "python_version < '3.14'" }
 msgspec = ">=0.22.0"
 pydantic = ">=2.13.5"
-jsonschema = ">=4.26.0"
+# Semgrep 1.189.0 requires jsonschema ~=4.25.1.
+jsonschema = ">=4.25.1,<4.26"
 orjson = ">=3.12.0"
 beautifulsoup4 = ">=4.15.0"
 types-beautifulsoup4 = ">=4.12.0.20250516"
 narwhals = ">=1.48.1"
 lancedb = ">=0.39.0"
-networkx = ">=3.7"
+# NetworkX 3.7 requires Python >=3.12; keep Python 3.11 compatible.
+networkx = ">=3.6.1"
 ruff = ">=0.16.10"
 tach = ">=0.35.2"
 import-linter = ">=2.15"
@@ -80,11 +82,20 @@ python = "3.11.*"
 [feature.py312.dependencies]
 python = "3.12.*"
 
+[feature.py312.pypi-dependencies]
+networkx = ">=3.7"
+
 [feature.py313.dependencies]
 python = "3.13.*"
 
+[feature.py313.pypi-dependencies]
+networkx = ">=3.7"
+
 [feature.py314.dependencies]
 python = "3.14.*"
+
+[feature.py314.pypi-dependencies]
+networkx = ">=3.7"
 
 [feature.cpu.tasks]
 runtime-profile = "python -c \"import platform; print(f'CPU runtime: {platform.python_version()}')\""
@@ -102,7 +113,7 @@ unstructured = ">=0.15.14"
 profile-scalene = "scalene --reduced-profile --html --outfile docs/profiling.html src/nlp_policy_nz/cli/main.py process --help"
 
 [feature.security.pypi-dependencies]
-semgrep = ">=1.179.0"
+semgrep = ">=1.189.0"
 
 [environments]
 default = ["py312", "cpu"]

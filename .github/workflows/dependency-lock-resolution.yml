@@ -19,7 +19,11 @@ jobs:
   resolve:
     if: github.event.pull_request.draft
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
+    env:
+      UV_CONCURRENT_BUILDS: "1"
+      UV_CONCURRENT_DOWNLOADS: "2"
+      RAYON_NUM_THREADS: "2"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -35,7 +39,7 @@ jobs:
           mkdir -p .tmp/native-lock
           git rev-parse HEAD > .tmp/native-lock/source.txt
           pixi --version > .tmp/native-lock/toolchain.txt
-          pixi update --no-install --concurrent-solves=1 --concurrent-downloads=4
+          pixi update --concurrent-solves=1 --concurrent-downloads=2
           sha256sum pixi.toml pixi.lock > .tmp/native-lock/sha256.txt
       - name: Retain the generated lock for guarded publication
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

@@ -49,3 +49,31 @@ contract tests passed with CPython3.15.2, and `git diff --check` passed. These
 are source-contract tests; a built container and supported runtime execution
 are separate required hosted checks. The initial isolated test environment
 needed requests installed before collection could run.
+
+
+### 2026-12-17: runtime-qualified resolver follow-up
+
+A native Pixi 0.87.0 resolution with the explicit macOS 14 floor reached the
+Python 3.11 graph and rejected NetworkX 3.7, whose package metadata requires
+Python 3.12 or later. Keep the common floor at NetworkX 3.6.1 and select 3.7
+through the Python 3.12, 3.13 and 3.14 features. The Python 3.11 compatibility
+lane is retained.
+
+Semgrep 1.189.0 supports the proposed OpenTelemetry 1.45 line but still requires
+jsonschema `~=4.25.1`. Keep jsonschema on `>=4.25.1,<4.26` and raise the scanner
+floor to 1.189.0. The grouped jsonschema 4.26 update is deferred while this
+upstream constraint remains; the schema-validation and security-scan gates
+remain enabled.
+
+The following native resolution advanced to the experimental Python 3.13
+macOS source-dependency metadata step. `--no-install` prevents Pixi from
+provisioning the Conda interpreter needed to inspect that metadata, so the
+read-only draft resolver may now provision its own environment. Repository
+permissions remain `contents: read`; only a successfully generated lock and
+its tool/source receipts are uploaded. Repeated local diagnostic attempts
+were terminated with exit 137 under shared workspace memory pressure.
+
+No generated Pixi lock is claimed yet. The PR stays draft pending successful
+native lock generation, review of its resolved versions, and the existing
+frozen-install, regression, audit and platform gates. Remove the temporary
+resolver workflow after committing the qualified generated artifact.
