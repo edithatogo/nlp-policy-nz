@@ -46,3 +46,13 @@ The changed Pixi manifest still requires a native generated lock for all
 supported environments/platforms, followed by the existing production
 regressions and dependency-audit gates. This PR remains draft until those
 requirements and applicable current-head GitHub Actions pass.
+
+
+### Base integration
+
+Integrated master `c7635be4019f938769a345ec446d2352bc3e37f0`, including the
+fast-uri 3.1.7 remediation. Resolved the generated npm-lock conflict by deleting
+only the conflicted artifact and rerunning native npm resolution. All 462
+package entries retain the same resolved versions, URLs and integrity digests
+as the locally validated graph; fast-uri is 3.1.9. No dependency floor or
+validation gate was lowered to resolve the conflict.
