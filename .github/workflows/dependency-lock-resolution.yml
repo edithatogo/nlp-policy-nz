@@ -1,0 +1,63 @@
+name: Resolve draft Python dependency lock
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/dependency-lock-resolution.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-lock-resolution-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  resolve:
+    if: github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      UV_CONCURRENT_BUILDS: "1"
+      UV_CONCURRENT_DOWNLOADS: "2"
+      UV_CONCURRENT_INSTALLS: "1"
+      RAYON_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with:
+          version: "0.13.15"
+          enable-cache: false
+      - name: Resolve the audited dependency candidates
+        id: resolve
+        run: |
+          mkdir -p .tmp/native-lock
+          git rev-parse HEAD > .tmp/native-lock/source.txt
+          uv --version > .tmp/native-lock/toolchain.txt
+          uv lock --python 3.12 --upgrade-package aiohttp --upgrade-package anyio --upgrade-package datasets --upgrade-package dnspython --upgrade-package filelock --upgrade-package fsspec --upgrade-package gitpython --upgrade-package mcp --upgrade-package msgpack --upgrade-package multidict --upgrade-package orjson --upgrade-package pillow --upgrade-package pip --upgrade-package pypdf --upgrade-package setuptools --upgrade-package soupsieve --upgrade-package unstructured --upgrade-package urllib3 --upgrade-package virtualenv --upgrade-package vllm --upgrade-package wcmatch
+          uv lock --python 3.12 --check
+          uv export --locked --all-extras --no-emit-project --no-hashes --no-annotate --output-file .tmp/native-lock/requirements.txt
+          sha256sum pyproject.toml uv.lock > .tmp/native-lock/sha256.txt
+      - name: Audit the resolved candidate without installing the application
+        run: |
+          uv tool run --python 3.12 --from pip-audit==2.10.0 pip-audit --no-deps --disable-pip --requirement .tmp/native-lock/requirements.txt --format json --output .tmp/native-lock/audit.json
+      - name: Retain candidate and audit evidence for guarded review
+        if: ${{ always() && steps.resolve.outcome == 'success' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: candidate-uv-lock-${{ github.event.pull_request.head.sha }}
+          path: |
+            uv.lock
+            .tmp/native-lock/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
