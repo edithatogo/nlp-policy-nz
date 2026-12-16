@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -71,5 +72,5 @@ def test_mutation_command_uses_pinned_compatibility_launcher(monkeypatch: pytest
     from scripts.archive_assurance import check_mutation
 
     check_mutation(Path.cwd())
-    assert captured[0].endswith("python.exe")
+    assert captured[0] == sys.executable
     assert captured[1].endswith("run_mutatest_compat.py")
