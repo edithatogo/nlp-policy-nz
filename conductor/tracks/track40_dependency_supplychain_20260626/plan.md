@@ -88,3 +88,32 @@ on the resulting docs manifest/lock; its only resolution change relative to
 the previous PR head is the base branch's fast-uri 3.1.5 to 3.1.7 update.
 The production Pixi candidate still requires the hosted native resolver and
 all existing validation gates before this draft is ready.
+
+
+### Native all-platform resolution received — 17 December 2026
+
+The read-only resolver completed successfully on exact source
+`ade20877478623da4ca5254f3dba9d2a5d534111` in
+[Actions run 49934843855](https://github.com/edithatogo/nlp-policy-nz/actions/runs/49934843855).
+It used Pixi 0.87.0 and resolved all eleven declared environments across
+Linux, Windows and the declared macOS 14 ARM64 target. The downloaded
+artifact archive matched SHA-256
+`bdbdc3ff8c78331f5bb0e96b004201b258ca4d9ec2cd6be188addbbbc9bf13e2`.
+Its source receipt and manifest SHA-256 match this PR before publication.
+The native generated lock is committed unchanged, SHA-256
+`da86a856d945abbcc0f4b67c350877d7fc035adc67a541e33d8c0b1b69b94a97`.
+The temporary resolver workflow has been removed.
+
+The graph retains NetworkX 3.6.1 for Python 3.11, selects 3.7 for the newer
+Python features, and respects Semgrep 1.189.0/jsonschema 4.25.1 compatibility.
+The Mutatest dependency still selects pytest-cov 5.0.0 and coverage 5.5.
+The existing open-ended floors also resolve Polars 2.2.0, pypdf 7.4.0,
+Torch 2.15.0 and Unstructured 0.27.39. These are explicitly part of the
+new graph to qualify; successful resolution is not API compatibility or
+scientific/runtime acceptance. The native resolver reduced the aggregate
+package records from 992 to 832; no lock record was edited by hand.
+
+The draft remains in progress. Full frozen installs, regression tests,
+security audits, container execution and platform Actions must qualify
+the resulting commit before merge. No security or runtime pass is inferred
+from the successful solver or archive-integrity checks.
