@@ -18,6 +18,8 @@ A modular, high-performance NLP preprocessing pipeline purpose-built for Aotearo
 
 - Python 3.12 is the production runtime and the default Pixi environment.
 - Python 3.11 remains a compatibility lane in CI.
+- The full Pixi NLP environment on Apple Silicon requires macOS 14 or newer,
+  matching the available PyTorch wheels.
 - Python 3.13 and 3.14 are experimental runtime probes. The 3.14 probe
   intentionally omits spaCy, PyTorch, and bitsandbytes until compatible wheels
   are available; it is not a supported full NLP environment.
