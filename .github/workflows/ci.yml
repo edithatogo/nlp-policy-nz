@@ -181,14 +181,6 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_mutation_tests }}
         run: CI=true pixi run mutation
 
-      - name: Upload coverage to Codecov
-        if: matrix.os == 'ubuntu-latest'
-        uses: codecov/codecov-action@v7
-        with:
-          file: ./coverage.xml
-          fail_ci_if_error: false
-          use_oidc: true
-
   ci-report:
     if: always()
     needs: ci
