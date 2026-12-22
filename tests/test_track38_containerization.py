@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import tomllib
 from pathlib import Path
 
@@ -63,7 +64,13 @@ def test_track38_docker_artifacts_are_structured() -> None:
     ci_workflow_base = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
-    assert "FROM python:3.13-slim-bookworm" in dockerfile
+    base_image_match = re.search(
+        r"^FROM python:(\d+)\.(\d+)-slim-bookworm(?:@sha256:[0-9a-f]{64})?",
+        dockerfile,
+        re.MULTILINE,
+    )
+    assert base_image_match is not None
+    assert tuple(int(part) for part in base_image_match.groups()) >= (3, 13)
     assert "pixi install --locked" in dockerfile
     assert "HEALTHCHECK" in dockerfile
     assert "USER 10001" in dockerfile
