@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import tomllib
 from pathlib import Path
 
@@ -68,7 +69,9 @@ def test_track41_security_wiring_references_expected_commands() -> None:
     assert "security-secrets" in makefile
     assert "detect-secrets" in pre_commit
     assert "plugins_used" in baseline
-    assert "bandit>=1.8.3" in pyproject
+    bandit_match = re.search(r'"bandit>=(\d+)\.(\d+)\.(\d+)"', pyproject)
+    assert bandit_match is not None
+    assert tuple(int(part) for part in bandit_match.groups()) >= (1, 8, 3)
     assert "semgrep>=" not in pyproject
     assert "opengrep scan --strict --error --config p/python" in makefile
     assert "detect-secrets>=1.5.0" in pyproject
