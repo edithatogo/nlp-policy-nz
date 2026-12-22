@@ -13,9 +13,9 @@
   "dependencies": {
     "@astrojs/mdx": "^7.0.8",
     "@astrojs/sitemap": "^3.7.8",
-    "@astrojs/starlight": "^0.43.3",
+    "@astrojs/starlight": "^0.43.4",
     "astro-expressive-code": "^0.44.4",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
