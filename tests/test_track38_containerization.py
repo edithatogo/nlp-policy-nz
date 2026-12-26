@@ -73,14 +73,29 @@ def test_track38_docker_artifacts_are_structured() -> None:
     assert tuple(int(part) for part in base_image_match.groups()) >= (3, 13)
     # The final stage must use the same Pixi environment that the builder installed.
     builder, runtime = dockerfile.rsplit("\nFROM ", 1)
-    assert "RUN pixi install --locked -e py312 --skip-with-deps scalene" in builder.splitlines()
+    steps = builder.splitlines()
+    install = "RUN pixi install --locked -e py312 --skip-with-deps scalene"
+    package = (
+        "RUN --network=none /app/.pixi/envs/py312/bin/python -m pip install "
+        "--no-index --no-deps --no-build-isolation --no-cache-dir ."
+    )
+    assert install in steps
+    assert package in steps
+    assert steps.index(install) < steps.index(package)
     assert "COPY --from=builder /app /app" in runtime
     assert re.search(
-        r"(?m)^    PATH=/opt/pixi/bin:/app/\.pixi/envs/py312/bin:/usr/local/bin:", runtime
+        r"(?m)^    PATH=/app/\.pixi/envs/py312/bin:/opt/pixi/bin:/usr/local/bin:", runtime
     )
-    assert "HEALTHCHECK" in dockerfile
-    assert "USER 10001" in dockerfile
-    assert "appuser" in dockerfile
+    assert "appuser" in runtime
+    checks = runtime.splitlines()
+    probe = (
+        'RUN --network=none python -I -c "import nlp_policy_nz" && nlp-policy-nz --help >/dev/null'
+    )
+    assert "USER 10001" in checks
+    assert probe in checks
+    assert checks.index("USER 10001") < checks.index(probe)
+    assert "HEALTHCHECK" in runtime
+    assert checks[-1] == 'CMD ["nlp-policy-nz", "--help"]'
     assert "lancedb_data" in compose
     assert "qdrant" in compose
     assert "pre-commit" in json.dumps(devcontainer)

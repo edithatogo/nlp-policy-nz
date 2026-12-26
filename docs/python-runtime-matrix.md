@@ -71,9 +71,13 @@ against the matrix label. The Python 3.11 lane uses NetworkX 3.6.1 because
 review with both manifests and their locks. Confirm the version selected
 for each OS before accepting the group.
 
-The container installs the locked `py312` environment. Its health check
-and CLI must resolve through `/app/.pixi/envs/py312/bin`. Run the Track 38
-test when changing the install command or the final image path.
+The Linux x86-64 image uses the locked `py312` environment and its build
+backend to install the checkout offline. The runtime user must be able to
+import the installed wheel and run `nlp-policy-nz --help` without the network
+or a source path override. Keep the Pixi release checksums in sync when
+updating the builder. Run the Track 38 tests before building the image.
+The current Pixi lock has no Linux ARM64 environment. Keep multi-platform
+publication on hold until both architectures pass the image checks.
 
 The documentation job uses the interpreter named in the first line of
 `docs-site/requirements-reference.txt`. That version must satisfy the package

@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 import yaml
 from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
+from packaging.utils import canonicalize_name
 
 ROOT = Path(__file__).resolve().parents[1]
 LANES = {
@@ -33,7 +34,10 @@ def test_pixi_default_and_experimental_environments_are_explicit() -> None:
     for name, minor in LANES.items():
         feature = "py" + minor.replace(".", "")
         profile = name if name in {"gpu", "profiling", "unstructured"} else "cpu"
-        assert manifest["environments"][name] == [feature, profile]
+        features = [feature, profile]
+        if name == "py312":
+            features.append("container")
+        assert manifest["environments"][name] == features
         assert manifest["feature"][feature]["dependencies"]["python"] == minor + ".*"
     for name in ("language-id", "mutation", "security"):
         isolated = manifest["environments"][name]
@@ -76,6 +80,26 @@ def test_spacy_and_torch_are_gated_before_python_314() -> None:
         assert ("3.7" in active.specifier) == (minor != "3.11")
 
 
+def _check_image_requirements(
+    wheels: dict[str, dict[str, str]], platform: str, python_version: str
+) -> None:
+    """The offline wheel build and CLI must work without resolving anything else."""
+    metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    platforms = {"win-64": "win32", "linux-64": "linux", "osx-arm64-macos-14-0": "darwin"}
+    markers = {
+        "sys_platform": platforms[platform],
+        "python_version": python_version.rsplit(".", 1)[0],
+        "python_full_version": python_version,
+    }
+    for line in metadata["build-system"]["requires"] + metadata["project"]["dependencies"]:
+        request = Requirement(line)
+        if request.marker and not request.marker.evaluate(markers):
+            continue
+        name = canonicalize_name(request.name)
+        assert name in wheels, (platform, line)
+        assert wheels[name]["version"] in request.specifier, (platform, line)
+
+
 def test_frozen_profiles_select_compatible_wheels_on_each_platform() -> None:
     """A frozen installation must receive the tested version, even with a stale lock."""
     lock = yaml.safe_load((ROOT / "pixi.lock").read_bytes())
@@ -90,6 +114,8 @@ def test_frozen_profiles_select_compatible_wheels_on_each_platform() -> None:
             assert python.startswith(f"python-{minor}."), (name, platform, python)
             wheels = [packages[row["pypi"]] for row in refs if "pypi" in row]
             by_name = {p["name"].replace("_", "-").lower(): p for p in wheels}
+            if name == "py312":
+                _check_image_requirements(by_name, platform, python.split("-")[1])
             if minor == "3.14":
                 assert stack.isdisjoint(by_name), (name, platform)
             else:

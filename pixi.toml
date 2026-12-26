@@ -83,6 +83,13 @@ python = "3.12.*"
 [feature.py312.pypi-dependencies]
 networkx = ">=3.7"
 
+# Build the project wheel from the checked-out source in the image's locked interpreter.
+[feature.container.pypi-dependencies]
+hatchling = ">=1.33.0"
+loguru = ">=0.8.0"
+lingua-language-detector = { version = ">=2.2.0,<3.0.0", env-markers = "sys_platform != 'win32'" }
+huggingface_hub = ">=2.8.0"
+
 [feature.py313.dependencies]
 python = "3.13.*"
 
@@ -120,7 +127,7 @@ production = ["py312", "cpu"]
 cpu = ["py312", "cpu"]
 gpu = ["py312", "gpu"]
 py311 = ["py311", "cpu"]
-py312 = ["py312", "cpu"]
+py312 = ["py312", "cpu", "container"]
 py313-experimental = ["py313", "cpu"]
 py314-experimental = ["py314", "cpu"]
 profiling = ["py312", "profiling"]

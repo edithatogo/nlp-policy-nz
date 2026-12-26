@@ -53,12 +53,14 @@ Track issue: [#201](https://github.com/edithatogo/nlp-policy-nz/issues/201)
   to the two profiles. Retain separate hosted, model and mutation evidence.
 
 - [~] Reconcile [PR 430](https://github.com/edithatogo/nlp-policy-nz/pull/430)
-  with the locked Python profiles. Keep its container runtime path and check
-  the documentation interpreter against the reference wheels. Validate the
-  actual install command, the CI status artifact pin, the Python floor and
-  the HTTP client requirement. The local tests rejected 11 isolated changes
-  and passed after each reversal. The image still needs a native build and
-  a CLI smoke test. Preserve publication conditions and review requirements.
+  with the locked Python profiles. The documentation job checks the interpreter
+  against the reference wheels. The container must install the checkout after
+  resolving the environment. In a clean Python 3.12.16 environment with only
+  the locked application and build dependencies, the health check failed
+  and the CLI was missing. Installing the wheel offline fixed both checks.
+  The 53 focused tests passed. All 17 isolated changes failed their checks,
+  and the checks passed after each reversal. A native image build and a Linux
+  ARM64 lock remain outstanding. Keep publication on hold.
 
 ## Phase 0: PR fast lane ([#216](https://github.com/edithatogo/nlp-policy-nz/issues/216))
 
