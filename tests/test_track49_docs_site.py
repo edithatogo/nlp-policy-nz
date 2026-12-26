@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import tomllib
 from pathlib import Path
 from unittest.mock import patch
 
@@ -107,11 +106,12 @@ def test_track49_tutorial_notebooks_are_valid_and_linked() -> None:
 def test_track49_docs_workflow_builds_and_deploys_pages() -> None:
     workflow = (ROOT / ".github" / "workflows" / "docs.yml").read_text(encoding="utf-8")
 
-    minimum = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
-        "requires-python"
-    ].removeprefix(">=")
+    # Reference generation has its own frozen interpreter and binary wheel set.
+    runtime = (ROOT / "docs-site/requirements-reference.txt").read_text(encoding="utf-8").splitlines()[0]
+    match = re.search(r"CPython (\d+\.\d+\.\d+)", runtime)
+    assert match is not None
     assert "actions/setup-python@" in workflow
-    assert f"python-version: '{minimum}'" in workflow
+    assert f"python-version: '{match.group(1)}'" in workflow
     assert "npm ci --prefix docs-site" in workflow
     assert "pip install --only-binary=:all: -r docs-site/requirements-reference.txt" in workflow
     requirements = (ROOT / "docs-site/requirements-reference.txt").read_text(encoding="utf-8")
