@@ -30,7 +30,7 @@ categories:
       - "kind/governance"
 exclude-labels:
   - "skip-changelog"
-change-template: "- $TITLE (@$AUTHOR, #$NUMBER)"
+change-template: "- $CHANGE_TITLE (@$CHANGE_AUTHOR, $CHANGE_REFERENCE)"
 version-template: "$MAJOR.$MINOR.$PATCH"
 autolabeler:
   - label: "docs"
