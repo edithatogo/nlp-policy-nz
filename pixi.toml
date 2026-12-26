@@ -154,9 +154,12 @@ check = { depends-on = ["lint", "format", "check-complexity", "check-boundaries"
 python = "3.12.*"
 
 [feature.language-id.pypi-dependencies]
+msgspec = ">=0.23.0"
+spacy = ">=3.8.21"
 lingua-language-detector = { version = ">=2.2.0,<3.0.0", env-markers = "sys_platform != 'win32'" }
 
 [feature.mutation.pypi-dependencies]
+pytest = ">=8,<9"
 mutatest = ">=3.1.0"
 # mutatest imports setuptools.find_packages on startup.
 setuptools = ">=84.1.0"

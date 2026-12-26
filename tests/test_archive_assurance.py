@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -55,8 +56,11 @@ def test_mutation_lane_fails_closed_on_nonzero_runner(monkeypatch: pytest.Monkey
         check_mutation(Path.cwd())
 
 
-def test_mutation_command_uses_pinned_compatibility_launcher(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_mutation_command_uses_pinned_compatibility_launcher(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     captured: list[str] = []
+    environment: dict[str, str] = {}
 
     class PassedProcess:
         returncode = 0
@@ -65,11 +69,15 @@ def test_mutation_command_uses_pinned_compatibility_launcher(monkeypatch: pytest
 
     def fake_run(command, **kwargs):
         captured.extend(command)
+        environment.update(kwargs["env"])
         return PassedProcess()
 
     monkeypatch.setattr("scripts.archive_assurance.subprocess.run", fake_run)
-    from scripts.archive_assurance import check_mutation
-
-    check_mutation(Path.cwd())
-    assert captured[0].endswith("python.exe")
-    assert captured[1].endswith("run_mutatest_compat.py")
+    root = Path(__file__).resolve().parents[1]
+    check_mutation(root)
+    assert captured[:6] == ["pixi", "run", "--locked", "-e", "mutation", "python"]
+    assert Path(captured[6]) == root / "scripts" / "run_mutatest_compat.py"
+    assert captured[captured.index("--testcmds") + 1] == (
+        f'"{sys.executable}" -m pytest -p no:tach tests/test_archive_schema.py tests/test_archive_assurance.py -q'
+    )
+    assert environment["PYTHONPATH"] == str(root / "src")

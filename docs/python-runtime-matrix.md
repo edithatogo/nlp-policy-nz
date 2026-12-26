@@ -80,11 +80,19 @@ with its [publisher checksum](https://github.com/explosion/spacy-models/releases
 
 - The optional language identifier uses Python 3.12 on Linux and macOS.
   Pixi keeps it in the `language-id` environment. Install that profile
-  separately when testing the optional detector.
+  separately when testing the optional detector. The isolated profile includes
+  msgspec for the result type and spaCy for the tokenizer registered by
+  the guard package. To check the import without running a detector, use
+  `PYTHONPATH=src pixi run --locked -e language-id python -c "from nlp_policy_nz.guard import LanguageIdentifier"`
+  in a POSIX shell.
 - Use `pixi run mutation` only for a deliberate mutation run. The CLI uses
   the isolated `mutation` environment and launches tests under `py312`.
   In uv, install the `mutation` and `dev` extras in separate environments.
   Mutatest needs coverage below 6 and pytest-cov requires at least 7.10.6.
+  The archive assurance launcher starts mutatest in the locked tool
+  environment with setuptools. Its focused tests use the calling project
+  interpreter for Hypothesis, Pydantic and PyArrow. Use
+  `pixi run --locked archive-assurance` for this path.
 - Keep the optional [local vLLM evaluation](vllm_local_inference_runtime.md)
   separate from the API and ML extras. Version 0.36 requires FastAPI below
   0.137 and PyTorch 2.14.0. Above Python 3.11 it also requires setuptools

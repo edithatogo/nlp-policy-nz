@@ -10,8 +10,11 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
@@ -248,8 +251,15 @@ def check_performance() -> dict[str, float]:
 
 def check_mutation(repo_root: Path) -> dict[str, str]:
     """Run a fixed-seed archive mutation sample and fail on survivors/errors."""
+    # The launcher needs mutatest's older coverage. Run its tests with the
+    # calling interpreter so they retain Hypothesis, Pydantic and PyArrow.
     command = [
-        sys.executable,
+        "pixi",
+        "run",
+        "--locked",
+        "-e",
+        "mutation",
+        "python",
         str(ROOT / "scripts" / "run_mutatest_compat.py"),
         "--src",
         "src/nlp_policy_nz/archive",
@@ -266,6 +276,7 @@ def check_mutation(repo_root: Path) -> dict[str, str]:
         "--nocov",
     ]
     environment = os.environ.copy()
+    environment["PYTHONPATH"] = str(ROOT / "src")
     environment["PYTEST_ADDOPTS"] = (
         "tests/test_archive_schema.py tests/test_archive_assurance.py -q"
     )

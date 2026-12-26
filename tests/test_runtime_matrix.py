@@ -107,6 +107,25 @@ def test_frozen_profiles_select_compatible_wheels_on_each_platform() -> None:
                 assert by_name["networkx"]["version"].startswith("3.6.")
 
 
+def test_isolated_tools_have_complete_runtime_dependencies() -> None:
+    """The isolated profiles cannot inherit packages from the main Python environment."""
+    manifest = tomllib.loads((ROOT / "pixi.toml").read_text(encoding="utf-8"))
+    lock = yaml.safe_load((ROOT / "pixi.lock").read_bytes())
+    wheels = {entry["pypi"]: entry["name"] for entry in lock["packages"] if "pypi" in entry}
+    for feature, required in {
+        "language-id": {"msgspec", "spacy"},
+        "mutation": {"mutatest", "setuptools", "pytest"},
+    }.items():
+        assert required <= manifest["feature"][feature]["pypi-dependencies"].keys()
+        platforms = lock["environments"][feature]["packages"]
+        assert set(platforms) == {"linux-64", "osx-arm64", "win-64"}
+        for platform, refs in platforms.items():
+            names = {wheels[ref["pypi"]] for ref in refs if "pypi" in ref}
+            assert required <= names
+            if feature == "language-id":
+                assert ("lingua-language-detector" in names) == (platform != "win-64")
+
+
 def test_ci_checks_actual_runtime_and_the_committed_matrix() -> None:
     """Exercise these checks in the existing smoke lane, including frozen installs."""
     workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")

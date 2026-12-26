@@ -44,6 +44,13 @@ Track issue: [#201](https://github.com/edithatogo/nlp-policy-nz/issues/201)
   contract rejected 45 references. Use the same upload action across all
   callers, retain full commit pins and require all three actions to be present.
   Preserve existing triggers, permissions and publication conditions.
+- [~] Check both isolated Python 3.12 profiles against [PR 429](https://github.com/edithatogo/nlp-policy-nz/pull/429).
+  Importing the package needed spaCy and msgspec. Starting the mutation
+  launcher needed setuptools. Both regressions failed before the fix.
+  Local Linux checks loaded the public language exports and the actual
+  launcher help. The interpreter used for the focused tests collected
+  all 15 tests. All 39 Pixi combinations resolved, with changes confined
+  to the two profiles. Retain separate hosted, model and mutation evidence.
 
 ## Phase 0: PR fast lane ([#216](https://github.com/edithatogo/nlp-policy-nz/issues/216))
 
