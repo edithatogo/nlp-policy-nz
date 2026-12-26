@@ -12,8 +12,8 @@ license = { text = "MIT" }
 authors = [{ name = "Maintainer" }]
 dependencies = [
     "spacy>=3.8.21; python_version < '3.14'",
-    "msgspec>=0.18.6",
-    "pydantic>=2.11.10",
+    "msgspec>=0.23.0",
+    "pydantic>=2.14.4",
     "jsonschema>=4.26.0",
     "orjson>=3.10.18",
     "beautifulsoup4>=4.15.0",
@@ -44,9 +44,9 @@ nlp-policy-nz = "nlp_policy_nz.cli.main:main"
 dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
-    "hypothesis>=6.90.1",
+    "hypothesis>=6.179.0",
     "mutatest>=3.1.0",
-    "ruff>=0.3.7",
+    "ruff>=0.17.8",
     "tach>=0.35.3",
     "complexipy>=0.2.2",
     "import-linter>=2.18",
@@ -54,7 +54,7 @@ dev = [
     "scalene>=2.4.0",
     "memray>=1.21.0",
     "pytest-benchmark>=5.3.1",
-    "basedpyright>=1.28.5",
+    "basedpyright>=1.40.3",
     "types-beautifulsoup4>=4.12.0.20250516",
     "pip-audit>=2.10.1",
     "cyclonedx-bom>=1.5.3",
@@ -63,36 +63,36 @@ dev = [
     "detect-secrets>=1.5.0",
 ]
 client = [
-    "httpx>=0.27.2",
+    "httpx>=0.29.0",
 ]
 api = [
-    "fastapi>=0.110.3",
-    "uvicorn[standard]>=0.27.1",
+    "fastapi>=0.168.5",
+    "uvicorn[standard]>=0.58.0",
 ]
 space = [
     "gradio>=6.34.0",
     "plotly>=5.24.1",
 ]
 ml = [
-    "transformers>=5.5.4",
-    "torch>=2.2.2; python_version < '3.14'",
+    "transformers>=5.27.1",
+    "torch>=2.16.0; python_version < '3.14'",
     "bitsandbytes>=0.51.0; python_version < '3.14'",
 ]
 unstructured = [
     "unstructured>=0.15.14",
 ]
 vllm = [
-    "vllm>=0.8.5.post1",
+    "vllm>=0.36.0",
 ]
-faiss = ["faiss-cpu>=1.8.0.post1"]
-qdrant = ["qdrant-client>=1.9.2"]
+faiss = ["faiss-cpu>=1.16.1"]
+qdrant = ["qdrant-client>=1.21.0"]
 rag = ["haystack-ai>=3.6.0"]
 orchestration = ["haystack-ai>=3.6.0"]
 training = [
     "accelerate>=1.16.0",
-    "peft>=0.11.1",
+    "peft>=0.22.0",
     "trl>=1.20.0",
-    "wandb>=0.17.9",
+    "wandb>=0.32.0",
     "flash-attn>=2.8.3.post2; platform_system == 'Linux'",
 ]
 
