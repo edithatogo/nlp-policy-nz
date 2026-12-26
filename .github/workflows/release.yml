@@ -28,7 +28,7 @@ jobs:
 
       - name: Generate release notes
         id: release_notes
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@v8
         with:
           config-name: release-drafter.yml
           version: ${{ github.ref_name }}

@@ -18,7 +18,7 @@ dependencies = [
     "orjson>=3.10.18",
     "beautifulsoup4>=4.15.0",
     "narwhals>=2.31.0",
-    "polars>=1.44.2",
+    "polars>=2.2.0",
     "pyarrow>=16.0.0",
     "lancedb>=0.42.1",
     "networkx>=3.7",
@@ -43,21 +43,21 @@ nlp-policy-nz = "nlp_policy_nz.cli.main:main"
 [project.optional-dependencies]
 dev = [
     "pytest>=9.2.0",
-    "pytest-cov>=5.0.0",
+    "pytest-cov>=7.1.0",
     "hypothesis>=6.90.1",
     "mutatest>=3.1.0",
     "ruff>=0.3.7",
     "tach>=0.35.3",
-    "complexipy>=0.2.0",
+    "complexipy>=0.2.2",
     "import-linter>=2.18",
     "pre-commit>=4.7.0",
-    "scalene>=1.5.55",
+    "scalene>=2.4.0",
     "memray>=1.21.0",
     "pytest-benchmark>=5.3.1",
     "basedpyright>=1.28.5",
     "types-beautifulsoup4>=4.12.0.20250516",
     "pip-audit>=2.10.1",
-    "cyclonedx-bom>=1.5.0",
+    "cyclonedx-bom>=1.5.3",
     "cvss>=3.6",
     "bandit>=1.9.4",
     "detect-secrets>=1.5.0",
@@ -71,7 +71,7 @@ api = [
 ]
 space = [
     "gradio>=6.34.0",
-    "plotly>=5.0.0",
+    "plotly>=5.24.1",
 ]
 ml = [
     "transformers>=5.5.4",
@@ -86,8 +86,8 @@ vllm = [
 ]
 faiss = ["faiss-cpu>=1.8.0.post1"]
 qdrant = ["qdrant-client>=1.9.2"]
-rag = ["haystack-ai>=2.0.1"]
-orchestration = ["haystack-ai>=2.0.1"]
+rag = ["haystack-ai>=3.6.0"]
+orchestration = ["haystack-ai>=3.6.0"]
 training = [
     "accelerate>=1.16.0",
     "peft>=0.11.1",
