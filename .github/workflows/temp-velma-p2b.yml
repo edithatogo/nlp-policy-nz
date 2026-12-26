@@ -18,8 +18,8 @@ jobs:
           f = pathlib.Path("scripts/archive_assurance.py"); u = f.read_text()
           pairs = [
               ("        sys.executable,\n        str(ROOT / \"scripts\" / \"run_mutatest_compat.py\"),", "        \"pixi\",\n        \"run\",\n        \"-e\",\n        \"mutation\",\n        \"python\",\n        str(ROOT / \"scripts\" / \"run_mutatest_compat.py\"),"),
-              ("        f\"{sys.executable} -m pytest", "        \"python -m pytest"),
-              ("        environment={**os.environ, \"PYTHONUTF8\": \"1\"},", "        environment={**os.environ, \"PYTHONUTF8\": \"1\", \"PYTHONPATH\": str(ROOT / \"src\")},"),
+              ("f\"{sys.executable} -m pytest", "\"python -m pytest"),
+              ("environment={**os.environ, \"PYTHONUTF8\": \"1\"}", "environment={**os.environ, \"PYTHONUTF8\": \"1\", \"PYTHONPATH\": str(ROOT / \"src\")}"),
           ]
           for old, new in pairs:
               assert old in u, old
@@ -36,5 +36,5 @@ jobs:
           git config user.email "edithatogo@users.noreply.github.com"
           git add scripts/archive_assurance.py .github/workflows/temp-velma-p2b.yml
           git diff --cached --stat
-          git commit -m "fix(pixi): route archive mutatest through mutation environment" -m "Velma annotation: corrects the archive_assurance half of the PR 427 P2 follow-up (public repo only); the first temp workflow replacements did not match the multiline command. Mutatest now runs via pixi run -e mutation python with PYTHONPATH=src and python -m pytest testcmds, instead of sys.executable in the default environment where mutatest was removed. Temporary workflow removes itself in this commit."
+          git commit -m "fix(pixi): route archive mutatest through mutation environment" -m "Velma annotation: corrects the archive_assurance half of the PR 427 P2 follow-up (public repo only). Mutatest now runs via pixi run -e mutation python with PYTHONPATH=src and python -m pytest testcmds, instead of sys.executable in the default environment where mutatest was removed. Temporary workflow removes itself in this commit."
           git push origin HEAD:${{ github.ref_name }}
