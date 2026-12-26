@@ -43,7 +43,6 @@ import-linter = ">=2.18"
 complexipy = ">=9.0.0"
 pytest = ">=9.2.0"
 hypothesis = ">=6.177.1"
-mutatest = ">=3.1.0"
 pre-commit = ">=4.7.0"
 maturin = ">=1.16.0"
 requests = ">=2.34.2"
@@ -59,7 +58,6 @@ uvicorn = ">=0.58.0"
 opentelemetry-api = ">=1.46.2"
 opentelemetry-sdk = ">=1.46.2"
 opentelemetry-exporter-otlp = ">=1.46.2"
-lingua-language-detector = ">=2.2.0,<3.0.0"
 accelerate = ">=1.16.0"
 peft = ">=0.22.0"
 trl = ">=1.20.0"
@@ -113,9 +111,10 @@ unstructured = ">=0.27.40"
 profile-scalene = "scalene --reduced-profile --html --outfile docs/profiling.html src/nlp_policy_nz/cli/main.py process --help"
 
 [feature.security.pypi-dependencies]
-semgrep = ">=1.190.0"
-
+semgrep = { version = ">=1.190.0", env-markers = "sys_platform != 'win32'" }
 [environments]
+language-id = { features = ["legacy312", "language-id"], no-default-feature = true, solve-group = "language-id" }
+mutation = { features = ["legacy312", "mutation"], no-default-feature = true, solve-group = "mutation" }
 default = ["py312", "cpu"]
 production = ["py312", "cpu"]
 cpu = ["py312", "cpu"]
@@ -125,7 +124,7 @@ py312 = ["py312", "cpu"]
 py313-experimental = ["py313", "cpu"]
 py314-experimental = ["py314", "cpu"]
 profiling = ["py312", "profiling"]
-security = ["py312", "security"]
+security = { features = ["legacy312", "security"], no-default-feature = true, solve-group = "security" }
 unstructured = ["py312", "unstructured"]
 
 [tasks]
@@ -150,3 +149,12 @@ track20-smoke = "python -c \"import sys; sys.path.insert(0, 'src'); from nlp_pol
 typecheck = "basedpyright src"
 typecheck-ci = "basedpyright --version && python -m py_compile src/nlp_policy_nz/__init__.py src/nlp_policy_nz/cli/main.py src/nlp_policy_nz/guard/__init__.py"
 check = { depends-on = ["lint", "format", "check-complexity", "check-boundaries", "test"] }
+
+[feature.legacy312.dependencies]
+python = "3.12.*"
+
+[feature.language-id.pypi-dependencies]
+lingua-language-detector = { version = ">=2.2.0,<3.0.0", env-markers = "sys_platform != 'win32'" }
+
+[feature.mutation.pypi-dependencies]
+mutatest = ">=3.1.0"

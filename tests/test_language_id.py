@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+pytest.importorskip('lingua')
 from lingua import IsoCode639_1, Language
 
 from nlp_policy_nz.guard.language_id import (
