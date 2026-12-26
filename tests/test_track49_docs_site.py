@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
 from pathlib import Path
+from unittest.mock import patch
+
+import pytest
 
 from scripts.generate_docs_reference import generate_reference_pages
 
@@ -103,14 +107,39 @@ def test_track49_tutorial_notebooks_are_valid_and_linked() -> None:
 def test_track49_docs_workflow_builds_and_deploys_pages() -> None:
     workflow = (ROOT / ".github" / "workflows" / "docs.yml").read_text(encoding="utf-8")
 
-    assert "python scripts/generate_docs_reference.py" in workflow
-    assert 'python -m pip install -e ".[dev]"' in workflow
-    assert "PYTHONPATH=src python scripts/generate_docs_reference.py" in workflow
+    minimum = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
+        "requires-python"
+    ].removeprefix(">=")
+    assert "actions/setup-python@" in workflow
+    assert f"python-version: '{minimum}'" in workflow
+    assert "npm ci --prefix docs-site" in workflow
+    assert "pip install --only-binary=:all: -r docs-site/requirements-reference.txt" in workflow
+    requirements = (ROOT / "docs-site/requirements-reference.txt").read_text(encoding="utf-8")
+    pins = [line for line in requirements.splitlines() if line and not line.startswith("#")]
+    assert pins
+    assert all(re.fullmatch(r"[A-Za-z0-9_.-]+==[A-Za-z0-9_.+-]+", line) for line in pins)
+    assert "PYTHONPATH=src python scripts/generate_docs_reference.py --strict" in workflow
     assert "npm run docs:check" in workflow
     assert "npm run docs:build" in workflow
     assert "actions/upload-pages-artifact" in workflow
     assert "actions/deploy-pages" in workflow
     assert "tags: ['v*']" in workflow
+
+
+def test_strict_docs_reject_an_empty_api(tmp_path: Path) -> None:
+    with (
+        patch("scripts.generate_docs_reference._openapi_payload", return_value={"paths": {}}),
+        pytest.raises(ValueError, match="no API paths"),
+    ):
+        generate_reference_pages(tmp_path, strict=True)
+
+
+def test_strict_docs_propagate_missing_module_imports() -> None:
+    from scripts.generate_docs_reference import _module_reference
+
+    with pytest.raises(ModuleNotFoundError):
+        _module_reference("missing_docs_module_for_test", strict=True)
+    assert "unavailable" in " ".join(_module_reference("missing_docs_module_for_test"))
 
 
 def test_track49_internal_markdown_links_resolve() -> None:

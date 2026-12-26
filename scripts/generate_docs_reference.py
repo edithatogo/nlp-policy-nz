@@ -18,10 +18,12 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 
-def _parser_help() -> str:
+def _parser_help(*, strict: bool = False) -> str:
     try:
         from nlp_policy_nz.cli.main import _build_parser
     except Exception as exc:  # pragma: no cover - docs-build fallback
+        if strict:
+            raise
         return (
             "nlp-policy-nz [--verbose] <command> [options]\n\n"
             "Live argparse extraction was unavailable during this docs build: "
@@ -32,10 +34,12 @@ def _parser_help() -> str:
     return parser.format_help()
 
 
-def _openapi_payload() -> dict[str, Any]:
+def _openapi_payload(*, strict: bool = False) -> dict[str, Any]:
     try:
         from nlp_policy_nz.api.server import app
     except Exception as exc:  # pragma: no cover - docs-build fallback
+        if strict:
+            raise
         return {
             "openapi": "3.1.0",
             "info": {
@@ -49,7 +53,7 @@ def _openapi_payload() -> dict[str, Any]:
     return app.openapi()
 
 
-def _python_reference_markdown() -> str:
+def _python_reference_markdown(*, strict: bool = False) -> str:
     modules = (
         "nlp_policy_nz.api.server",
         "nlp_policy_nz.axiom",
@@ -70,14 +74,16 @@ def _python_reference_markdown() -> str:
         "",
     ]
     for module_name in modules:
-        lines.extend(_module_reference(module_name))
+        lines.extend(_module_reference(module_name, strict=strict))
     return "\n".join(lines) + "\n"
 
 
-def _module_reference(module_name: str) -> list[str]:
+def _module_reference(module_name: str, *, strict: bool = False) -> list[str]:
     try:
         module = importlib.import_module(module_name)
     except Exception as exc:  # pragma: no cover - docs-build fallback
+        if strict:
+            raise
         return [f"## `{module_name}`", "", f"Import unavailable during docs build: `{exc}`.", ""]
     lines = [f"## `{module_name}`", ""]
     module_doc = inspect.getdoc(module)
@@ -101,11 +107,17 @@ def _module_reference(module_name: str) -> list[str]:
     return lines
 
 
-def generate_reference_pages(output_root: Path = DOCS_ROOT) -> tuple[Path, ...]:
+def generate_reference_pages(
+    output_root: Path = DOCS_ROOT, *, strict: bool = False
+) -> tuple[Path, ...]:
     """Write OpenAPI, Python API, and CLI reference pages."""
     api_dir = output_root / "api"
     api_dir.mkdir(parents=True, exist_ok=True)
-    openapi = _openapi_payload()
+    openapi = _openapi_payload(strict=strict)
+    if strict and not openapi.get("paths"):
+        raise ValueError("Reference generation returned no API paths")
+    python_reference = _python_reference_markdown(strict=strict)
+    parser_help = _parser_help(strict=strict)
     openapi_json = api_dir / "openapi.json"
     openapi_json.write_text(json.dumps(openapi, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     openapi_md = api_dir / "openapi.md"
@@ -134,7 +146,7 @@ search, and processing endpoints.
         encoding="utf-8",
     )
     python_md = api_dir / "python.md"
-    python_md.write_text(_python_reference_markdown(), encoding="utf-8")
+    python_md.write_text(python_reference, encoding="utf-8")
     cli_md = api_dir / "cli.md"
     cli_md.write_text(
         """---
@@ -146,7 +158,7 @@ description: Command-line reference generated from argparse help.
 
 ```text
 """
-        + _parser_help()
+        + parser_help
         + """```
 """,
         encoding="utf-8",
@@ -209,6 +221,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Return the command-line parser."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-root", type=Path, default=DOCS_ROOT)
+    parser.add_argument("--strict", action="store_true", help="Require live reference extraction")
     return parser
 
 
@@ -216,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     """Generate reference docs and return a process exit code."""
     args = build_parser().parse_args(argv)
     written = (
-        *generate_reference_pages(args.output_root),
+        *generate_reference_pages(args.output_root, strict=args.strict),
         *generate_notebook_pages(output_root=args.output_root),
     )
     for path in written:

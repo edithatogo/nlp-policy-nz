@@ -1,9 +1,24 @@
 """Contract tests for the Track 104 CI tier split."""
 
+import re
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_privacy_workflow_keeps_its_full_history_gate():
+    workflow = (ROOT / ".github/workflows/privacy-secrets.yml").read_text(encoding="utf-8")
+    assert "schedule:" in workflow
+    assert "workflow_dispatch:" in workflow
+    assert "fetch-depth: 0" in workflow
+    assert "persist-credentials: false" in workflow
+    assert "contents: read" in workflow
+    assert "contents: write" not in workflow
+    assert "profile: ${{ inputs.profile || 'repository' }}" in workflow
+    action = "edithatogo/repository-standards/.github/actions/privacy-secrets@"
+    (pin,) = re.findall(re.escape(action) + r"([a-f0-9]{40})(?=\s|$)", workflow)
+    # The former pin missed the reviewed public examples in a full scan.
+    assert pin != "985503bc8eae58e7d6ef36a6e5427d0077e0193c"
 
 
 def test_full_matrix_is_not_pull_request_triggered():
