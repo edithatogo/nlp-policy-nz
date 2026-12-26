@@ -22,7 +22,7 @@ jobs:
           def mark(text, name):
               pat = re.compile(rf'^(?P<indent>\s*){re.escape(name)}\s*=\s*"(?P<ver>[^"]+)"\s*$', re.M)
               def repl(m):
-                  return f"{m.group('indent')}{name} = {{ version = \"{m.group('ver')}\", markers = \"sys_platform != 'win32'\" }}"
+                  return f"{m.group('indent')}{name} = {{ version = \"{m.group('ver')}\", env-markers = \"sys_platform != 'win32'\" }}"
               new, n = pat.subn(repl, text)
               print(name, "pixi replacements", n)
               return new
