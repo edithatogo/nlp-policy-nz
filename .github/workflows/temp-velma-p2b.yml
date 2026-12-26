@@ -19,7 +19,7 @@ jobs:
           pairs = [
               ("        sys.executable,\n        str(ROOT / \"scripts\" / \"run_mutatest_compat.py\"),", "        \"pixi\",\n        \"run\",\n        \"-e\",\n        \"mutation\",\n        \"python\",\n        str(ROOT / \"scripts\" / \"run_mutatest_compat.py\"),"),
               ("f'\"{sys.executable}\" -m pytest", "'\"python\" -m pytest"),
-              ("environment={**os.environ, \"PYTHONUTF8\": \"1\"}", "environment={**os.environ, \"PYTHONUTF8\": \"1\", \"PYTHONPATH\": str(ROOT / \"src\")}"),
+              ("    environment = os.environ.copy()", "    environment = os.environ.copy()\n    environment[\"PYTHONPATH\"] = str(ROOT / \"src\")"),
           ]
           for old, new in pairs:
               assert old in u, old
