@@ -18,7 +18,7 @@ jobs:
           f = pathlib.Path("scripts/archive_assurance.py"); u = f.read_text()
           pairs = [
               ("        sys.executable,\n        str(ROOT / \"scripts\" / \"run_mutatest_compat.py\"),", "        \"pixi\",\n        \"run\",\n        \"-e\",\n        \"mutation\",\n        \"python\",\n        str(ROOT / \"scripts\" / \"run_mutatest_compat.py\"),"),
-              ("f\"{sys.executable} -m pytest", "\"python -m pytest"),
+              ("f'\"{sys.executable}\" -m pytest", "'\"python\" -m pytest"),
               ("environment={**os.environ, \"PYTHONUTF8\": \"1\"}", "environment={**os.environ, \"PYTHONUTF8\": \"1\", \"PYTHONPATH\": str(ROOT / \"src\")}"),
           ]
           for old, new in pairs:
@@ -28,7 +28,6 @@ jobs:
           print("patched archive_assurance")
           PY
           python3 -m py_compile scripts/archive_assurance.py
-          grep -n -A8 "command = \[" scripts/archive_assurance.py | head -20
       - name: Commit and remove temp workflow
         run: |
           rm .github/workflows/temp-velma-p2b.yml
