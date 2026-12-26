@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.25.0"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -7,21 +7,21 @@ name = "nlp_policy_nz"
 version = "0.1.0"
 description = "SOTA shared core NLP pipeline for New Zealand legislation and Hansard corpora"
 readme = "README.md"
-requires-python = ">=3.11.18"
+requires-python = ">=3.15.3"
 license = { text = "MIT" }
 authors = [{ name = "Maintainer" }]
 dependencies = [
     "spacy>=3.8.21; python_version < '3.14'",
-    "msgspec>=0.18.0",
-    "pydantic>=2.11.0",
-    "jsonschema>=4.23.0",
-    "orjson>=3.10.0",
+    "msgspec>=0.18.6",
+    "pydantic>=2.11.10",
+    "jsonschema>=4.26.0",
+    "orjson>=3.10.18",
     "beautifulsoup4>=4.15.0",
-    "narwhals>=1.0.0",
-    "polars>=1.0.0",
+    "narwhals>=2.31.0",
+    "polars>=1.44.2",
     "pyarrow>=16.0.0",
-    "lancedb>=0.6.0",
-    "networkx>=3.0",
+    "lancedb>=0.42.1",
+    "networkx>=3.7",
     "rdflib>=7.6.0",
     "requests>=2.34.2",
     "xmlschema>=4.3.2",
@@ -29,12 +29,12 @@ dependencies = [
     "pypdf>=7.4.2",
     "PyYAML>=6.0.5",
     "loguru>=0.8.0",
-    "lingua-language-detector>=1.4.0,<3.0.0",
+    "lingua-language-detector>=2.2.0,<3.0.0",
     "datasets>=5.2.0",
-    "huggingface_hub>=0.23.0",
-    "opentelemetry-api>=1.25.0",
-    "opentelemetry-sdk>=1.25.0",
-    "opentelemetry-exporter-otlp>=1.25.0",
+    "huggingface_hub>=2.8.0",
+    "opentelemetry-api>=1.46.2",
+    "opentelemetry-sdk>=1.46.2",
+    "opentelemetry-exporter-otlp>=1.46.2",
 ]
 
 [project.scripts]
@@ -42,19 +42,19 @@ nlp-policy-nz = "nlp_policy_nz.cli.main:main"
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8.0",
+    "pytest>=9.2.0",
     "pytest-cov>=5.0.0",
-    "hypothesis>=6.90",
+    "hypothesis>=6.90.1",
     "mutatest>=3.1.0",
-    "ruff>=0.3.0",
+    "ruff>=0.3.7",
     "tach>=0.35.3",
     "complexipy>=0.2.0",
-    "import-linter>=2.0",
-    "pre-commit>=3.6.0",
+    "import-linter>=2.18",
+    "pre-commit>=4.7.0",
     "scalene>=1.5.55",
-    "memray>=1.12.0",
-    "pytest-benchmark>=4.0.0",
-    "basedpyright>=1.28.0",
+    "memray>=1.21.0",
+    "pytest-benchmark>=5.3.1",
+    "basedpyright>=1.28.5",
     "types-beautifulsoup4>=4.12.0.20250516",
     "pip-audit>=2.10.1",
     "cyclonedx-bom>=1.5.0",
@@ -63,36 +63,36 @@ dev = [
     "detect-secrets>=1.5.0",
 ]
 client = [
-    "httpx>=0.27.0",
+    "httpx>=0.27.2",
 ]
 api = [
-    "fastapi>=0.110.0",
-    "uvicorn[standard]>=0.27.0",
+    "fastapi>=0.110.3",
+    "uvicorn[standard]>=0.27.1",
 ]
 space = [
-    "gradio>=4.0.0",
+    "gradio>=6.34.0",
     "plotly>=5.0.0",
 ]
 ml = [
-    "transformers>=5.5.0",
-    "torch>=2.2.0; python_version < '3.14'",
-    "bitsandbytes>=0.42.0; python_version < '3.14'",
+    "transformers>=5.5.4",
+    "torch>=2.2.2; python_version < '3.14'",
+    "bitsandbytes>=0.51.0; python_version < '3.14'",
 ]
 unstructured = [
-    "unstructured>=0.15.0",
+    "unstructured>=0.15.14",
 ]
 vllm = [
-    "vllm>=0.8.5",
+    "vllm>=0.8.5.post1",
 ]
-faiss = ["faiss-cpu>=1.8.0"]
-qdrant = ["qdrant-client>=1.9.0"]
-rag = ["haystack-ai>=2.0.0"]
-orchestration = ["haystack-ai>=2.0.0"]
+faiss = ["faiss-cpu>=1.8.0.post1"]
+qdrant = ["qdrant-client>=1.9.2"]
+rag = ["haystack-ai>=2.0.1"]
+orchestration = ["haystack-ai>=2.0.1"]
 training = [
-    "accelerate>=0.30.0",
-    "peft>=0.11.0",
-    "trl>=0.9.0",
-    "wandb>=0.17.0",
+    "accelerate>=1.16.0",
+    "peft>=0.11.1",
+    "trl>=1.20.0",
+    "wandb>=0.17.9",
     "flash-attn>=2.8.3.post2; platform_system == 'Linux'",
 ]
 
