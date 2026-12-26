@@ -31,8 +31,8 @@ COPY docs ./docs
 COPY config ./config
 COPY conductor ./conductor
 
-# Release images should use `pixi install --locked`; this branch uses the
-# committed lock snapshot with Pixi's frozen, no-update install mode.
+# Developers use `pixi install --locked` in the devcontainer. The runtime
+# omits optional profiling, training telemetry and the Gradio demo.
 # Pixi has a Linux x86_64 solve only. The universal uv lock also pins
 # CPython 3.12 wheels for Linux ARM64. Keep its interpreter in the copied tree.
 ARG TARGETARCH
@@ -42,7 +42,8 @@ RUN if [ "$TARGETARCH" = arm64 ]; then \
         && uv sync --frozen --python 3.12.16 --no-build --no-dev --no-install-project --extra api --extra ml \
         && uv pip install --no-deps "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85"; \
     else \
-        pixi install --frozen -e py312 --skip-with-deps scalene; \
+        pixi install --frozen -e py312 --skip-with-deps scalene \
+            --skip-with-deps wandb --skip-with-deps gradio; \
     fi
 
 
@@ -58,7 +59,9 @@ RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser
 WORKDIR /app
 
 COPY --from=builder /opt/pixi /opt/pixi
-COPY --from=builder /app /app
+# Setuptools bundles unversioned Windows entry-point launchers on Linux.
+COPY --from=builder --exclude=**/site-packages/setuptools/cli*.exe \
+    --exclude=**/site-packages/setuptools/gui*.exe /app /app
 
 RUN chown -R appuser:appuser /app
 
