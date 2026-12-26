@@ -31,7 +31,7 @@ RUN set -eu; \
 
 WORKDIR /app
 
-COPY pyproject.toml pixi.toml pixi.lock README.md Dockerfile .dockerignore .tach.toml docker-compose.yml ./
+COPY pyproject.toml uv.lock pixi.toml pixi.lock README.md Dockerfile .dockerignore .tach.toml docker-compose.yml ./
 COPY .devcontainer ./.devcontainer
 COPY .github ./.github
 COPY src ./src
@@ -42,29 +42,49 @@ COPY docs ./docs
 COPY config ./config
 COPY conductor ./conductor
 
-# Reject a stale manifest before installing the image environment.
-RUN pixi install --locked -e py312 --skip-with-deps scalene
-# Install the checkout using the build backend and dependencies from the lock.
-RUN --network=none /app/.pixi/envs/py312/bin/python -m pip install --no-index --no-deps --no-build-isolation --no-cache-dir .
+# Pixi resolves Linux x86-64. Use the universal uv lock on Linux ARM64.
+ARG TARGETARCH
+RUN set -eu; \
+    case "$TARGETARCH" in \
+        arm64) \
+            export UV_PYTHON_INSTALL_DIR=/opt/pixi/pythons; \
+            echo "uv==0.14.0 --hash=sha256:48006965143d897c13ea391911db5611305bddbfb87cd3703ee5ffe72515a471" > /tmp/uv.txt; \
+            python -m pip install --no-cache-dir --only-binary=:all: --no-deps --require-hashes -r /tmp/uv.txt; \
+            uv sync --locked --managed-python --python 3.12.16 --no-build \
+                --no-dev --no-install-project --group container-build --extra api --extra ml; \
+            uv pip install --python /app/.venv/bin/python --no-build --no-deps "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85"; \
+            rm /tmp/uv.txt ;; \
+        amd64) \
+            pixi install --locked -e py312 --skip-with-deps scalene \
+                --skip wandb --skip gradio ;; \
+        *) exit 1 ;; \
+    esac
+
+# Only the selected environment exists. Use its locked build tools and runtime.
+ENV PATH=/app/.venv/bin:/app/.pixi/envs/py312/bin:/opt/pixi/bin:$PATH
+RUN --network=none python -m pip install --no-index --no-deps --no-build-isolation --no-cache-dir .
 
 FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017 AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PATH=/app/.pixi/envs/py312/bin:/opt/pixi/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/bin
+    PATH=/app/.venv/bin:/app/.pixi/envs/py312/bin:/opt/pixi/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/bin
 
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser
 
 WORKDIR /app
 
 COPY --from=builder /opt/pixi /opt/pixi
-COPY --from=builder /app /app
+# Setuptools bundles unversioned Windows entry-point launchers on Linux.
+COPY --from=builder --exclude=**/site-packages/setuptools/cli*.exe \
+    --exclude=**/site-packages/setuptools/gui*.exe /app /app
 
 RUN chown -R appuser:appuser /app
 
 USER 10001
 
-RUN --network=none python -I -c "import nlp_policy_nz" && nlp-policy-nz --help >/dev/null
+RUN --network=none python -I -c "import sys, spacy, en_core_web_sm, narwhals, nlp_policy_nz; assert sys.version_info[:2] == (3, 12)" \
+    && nlp-policy-nz --help >/dev/null
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD ["python", "-c", "import nlp_policy_nz; print(nlp_policy_nz.__version__)"]

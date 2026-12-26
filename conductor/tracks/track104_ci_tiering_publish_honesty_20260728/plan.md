@@ -58,9 +58,13 @@ Track issue: [#201](https://github.com/edithatogo/nlp-policy-nz/issues/201)
   resolving the environment. In a clean Python 3.12.16 environment with only
   the locked application and build dependencies, the health check failed
   and the CLI was missing. Installing the wheel offline fixed both checks.
-  The 53 focused tests passed. All 17 isolated changes failed their checks,
-  and the checks passed after each reversal. A native image build and a Linux
-  ARM64 lock remain outstanding. Keep publication on hold.
+  After #430 landed, the receiving project failed `uv lock --check`.
+  The revised lock preserves the 384 packages in the tested proposal
+  and adds three packages for the build. The ARM64 preview selected
+  138 compatible wheels. Buildx checked both platform definitions.
+  The 54 focused tests passed. All 33 isolated configuration changes
+  were rejected and passed on reversal. Both native image builds and
+  the receiving CI checks remain open. Keep publication on hold.
 
 ## Phase 0: PR fast lane ([#216](https://github.com/edithatogo/nlp-policy-nz/issues/216))
 

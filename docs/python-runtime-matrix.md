@@ -71,13 +71,22 @@ against the matrix label. The Python 3.11 lane uses NetworkX 3.6.1 because
 review with both manifests and their locks. Confirm the version selected
 for each OS before accepting the group.
 
-The Linux x86-64 image uses the locked `py312` environment and its build
-backend to install the checkout offline. The runtime user must be able to
-import the installed wheel and run `nlp-policy-nz --help` without the network
-or a source path override. Keep the Pixi release checksums in sync when
-updating the builder. Run the Track 38 tests before building the image.
-The current Pixi lock has no Linux ARM64 environment. Keep multi-platform
-publication on hold until both architectures pass the image checks.
+The image installs Python 3.12 and the checkout in the same environment on
+each target. Linux x86-64 uses the locked Pixi `py312` environment. Linux
+ARM64 uses the checked universal uv lock with the API and ML extras and
+the `container-build` dependency group. The ARM64 interpreter stays under
+`/opt/pixi/pythons` so the copied environment can still find it.
+Both targets install the checkout offline. The runtime user must import
+the installed wheel, the English language package and Narwhals, then run
+`nlp-policy-nz --help` without a network or source path override.
+
+Run the Track 38 and runtime matrix tests before changing either path.
+When changing the installers, check the Pixi release archives for both
+architectures and the uv wheel for Linux ARM64 against their published
+digests. Validate the lock with `uv lock --check` before testing ARM64.
+Run `docker buildx build --check --platform linux/amd64 .` and repeat with
+`linux/arm64`. Keep publication on hold until both images build and pass
+their native smoke tests.
 
 The documentation job uses the interpreter named in the first line of
 `docs-site/requirements-reference.txt`. That version must satisfy the package

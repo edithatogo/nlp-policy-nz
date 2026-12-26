@@ -212,3 +212,22 @@ def test_optional_tools_stay_out_of_incompatible_runtime_groups() -> None:
             env = {"python_version": minor, "sys_platform": system}
             assert lingua.marker.evaluate(env) == (minor == "3.12" and system != "win32")
             assert engine.marker.evaluate(env) == (minor == "3.11" and system == "linux")
+
+
+def test_arm64_image_uses_locked_build_tools() -> None:
+    """The ARM64 environment must install the checkout without another resolution."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+    group = project["dependency-groups"]["container-build"]
+    assert set(group) == {"pip", *project["build-system"]["requires"]}
+    by_name = {p["name"]: p for p in lock["package"]}
+    locked = by_name["nlp-policy-nz"]["dev-dependencies"]["container-build"]
+    assert {dep["name"] for dep in locked} == {Requirement(raw).name for raw in group}
+    for raw in group:
+        req = Requirement(raw)
+        pkg = by_name[req.name]
+        assert pkg["version"] in req.specifier
+        assert any(
+            wheel["url"].endswith("none-any.whl") and wheel["hash"].startswith("sha256:")
+            for wheel in pkg["wheels"]
+        )

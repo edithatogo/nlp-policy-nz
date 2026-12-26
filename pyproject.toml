@@ -103,6 +103,9 @@ training = [
     "flash-attn>=2.8.3.post2; python_version < '3.14' and platform_system == 'Linux'",
 ]
 
+[dependency-groups]
+container-build = ["hatchling>=1.33.0", "pip"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/nlp_policy_nz"]
 
