@@ -43,7 +43,7 @@ RUN if [ "$TARGETARCH" = arm64 ]; then \
         && uv pip install --no-deps "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85"; \
     else \
         pixi install --frozen -e py312 --skip-with-deps scalene \
-            --skip-with-deps wandb --skip-with-deps gradio; \
+            --skip wandb --skip gradio; \
     fi
 
 
@@ -70,6 +70,6 @@ USER 10001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD ["python", "-c", "import nlp_policy_nz; print(nlp_policy_nz.__version__)"]
 
-RUN python -c "import sys, spacy, en_core_web_sm, nlp_policy_nz; assert sys.version_info[:2] == (3, 12)"
+RUN python -c "import sys, spacy, en_core_web_sm, narwhals, nlp_policy_nz; assert sys.version_info[:2] == (3, 12)"
 
 CMD ["python", "-m", "nlp_policy_nz.cli.main", "--help"]
