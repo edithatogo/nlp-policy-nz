@@ -8,6 +8,12 @@ Track issue: [#201](https://github.com/edithatogo/nlp-policy-nz/issues/201)
   the weekly schedule, merge queue, repository profile and Ubuntu runner.
 - [ ] Validate the default-branch push and a full hosted run separately.
   Keep publication, self-heal approval and data access settings unchanged.
+- [~] Restore the docs check after [run 51934089279](https://github.com/edithatogo/nlp-policy-nz/actions/runs/51934089279).
+  Use Python 3.15.3 with a separate pinned set of reference imports. The site
+  stays on TypeScript 6.0.3 because the Astro checker requires version 5 or 6.
+  A clean install, strict extraction of 18 paths, the adoption claims check
+  and all 23 pages passed locally. Verify the hosted build separately.
+  Reference imports do not qualify the runtime or a benchmark.
 
 ## Phase 0: PR fast lane ([#216](https://github.com/edithatogo/nlp-policy-nz/issues/216))
 
