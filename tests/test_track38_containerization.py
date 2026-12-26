@@ -71,7 +71,13 @@ def test_track38_docker_artifacts_are_structured() -> None:
     )
     assert base_image_match is not None
     assert tuple(int(part) for part in base_image_match.groups()) >= (3, 13)
-    assert "pixi install --locked" in dockerfile
+    # The final stage must use the same Pixi environment that the builder installed.
+    builder, runtime = dockerfile.rsplit("\nFROM ", 1)
+    assert "RUN pixi install --locked -e py312 --skip-with-deps scalene" in builder.splitlines()
+    assert "COPY --from=builder /app /app" in runtime
+    assert re.search(
+        r"(?m)^    PATH=/opt/pixi/bin:/app/\.pixi/envs/py312/bin:/usr/local/bin:", runtime
+    )
     assert "HEALTHCHECK" in dockerfile
     assert "USER 10001" in dockerfile
     assert "appuser" in dockerfile

@@ -52,6 +52,14 @@ Track issue: [#201](https://github.com/edithatogo/nlp-policy-nz/issues/201)
   all 15 tests. All 39 Pixi combinations resolved, with changes confined
   to the two profiles. Retain separate hosted, model and mutation evidence.
 
+- [~] Reconcile [PR 430](https://github.com/edithatogo/nlp-policy-nz/pull/430)
+  with the locked Python profiles. Keep its container runtime path and check
+  the documentation interpreter against the reference wheels. Validate the
+  actual install command, the CI status artifact pin, the Python floor and
+  the HTTP client requirement. The local tests rejected 11 isolated changes
+  and passed after each reversal. The image still needs a native build and
+  a CLI smoke test. Preserve publication conditions and review requirements.
+
 ## Phase 0: PR fast lane ([#216](https://github.com/edithatogo/nlp-policy-nz/issues/216))
 
 - [ ] Task: Red — workflow contract tests / documented matrix assertions

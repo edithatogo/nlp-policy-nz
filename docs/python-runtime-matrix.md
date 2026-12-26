@@ -71,6 +71,15 @@ against the matrix label. The Python 3.11 lane uses NetworkX 3.6.1 because
 review with both manifests and their locks. Confirm the version selected
 for each OS before accepting the group.
 
+The container installs the locked `py312` environment. Its health check
+and CLI must resolve through `/app/.pixi/envs/py312/bin`. Run the Track 38
+test when changing the install command or the final image path.
+
+The documentation job uses the interpreter named in the first line of
+`docs-site/requirements-reference.txt`. That version must satisfy the package
+requirement and match the setup step exactly. Changing the minimum supported
+Python version alone does not requalify the documentation wheels.
+
 The experimental 3.14 profile omits the training packages that would
 reintroduce PyTorch. The optional unstructured extra also needs spaCy.
 Keep both stacks below 3.14. The English pipeline wheel remains at 3.8.0

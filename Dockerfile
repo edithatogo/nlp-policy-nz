@@ -31,16 +31,15 @@ COPY docs ./docs
 COPY config ./config
 COPY conductor ./conductor
 
-# Release images should use `pixi install --locked`; this branch uses the
-# committed lock snapshot with Pixi's frozen, no-update install mode.
-RUN pixi install --frozen -e py312 --skip-with-deps scalene
+# Reject a stale manifest before installing the image environment.
+RUN pixi install --locked -e py312 --skip-with-deps scalene
 
 
 FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017 AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PATH=/opt/pixi/bin:/app/.pixi/envs/default/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/bin
+    PATH=/opt/pixi/bin:/app/.pixi/envs/py312/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/bin
 
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser
 

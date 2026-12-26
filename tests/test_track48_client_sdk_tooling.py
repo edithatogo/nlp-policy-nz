@@ -163,5 +163,5 @@ def test_track48_pyproject_client_extra() -> None:
     """The optional client extra should expose the HTTP dependency."""
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
-    assert pyproject["project"]["requires-python"] == ">=3.11"
-    assert "httpx>=0.27.0" in pyproject["project"]["optional-dependencies"]["client"]
+    assert pyproject["project"]["requires-python"] == ">=3.11.18"
+    assert "httpx>=0.29.0" in pyproject["project"]["optional-dependencies"]["client"]

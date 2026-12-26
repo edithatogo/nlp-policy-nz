@@ -9,6 +9,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+import yaml
+from packaging.specifiers import SpecifierSet
 
 from scripts.generate_docs_reference import generate_reference_pages
 
@@ -107,14 +109,17 @@ def test_track49_tutorial_notebooks_are_valid_and_linked() -> None:
 def test_track49_docs_workflow_builds_and_deploys_pages() -> None:
     workflow = (ROOT / ".github" / "workflows" / "docs.yml").read_text(encoding="utf-8")
 
-    minimum = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
-        "requires-python"
-    ].removeprefix(">=")
-    assert "actions/setup-python@" in workflow
-    assert f"python-version: '{minimum}'" in workflow
+    # The docs use a frozen wheel set and may run above the package minimum.
+    requirements = (ROOT / "docs-site/requirements-reference.txt").read_text(encoding="utf-8")
+    runtime = re.search(r"CPython (\d+\.\d+\.\d+)\.$", requirements.splitlines()[0])
+    assert runtime is not None
+    steps = yaml.safe_load(workflow)["jobs"]["docs"]["steps"]
+    (setup,) = [s for s in steps if s.get("uses", "").startswith("actions/setup-python@")]
+    assert setup["with"]["python-version"] == runtime.group(1)
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert runtime.group(1) in SpecifierSet(project["requires-python"])
     assert "npm ci --prefix docs-site" in workflow
     assert "pip install --only-binary=:all: -r docs-site/requirements-reference.txt" in workflow
-    requirements = (ROOT / "docs-site/requirements-reference.txt").read_text(encoding="utf-8")
     pins = [line for line in requirements.splitlines() if line and not line.startswith("#")]
     assert pins
     assert all(re.fullmatch(r"[A-Za-z0-9_.-]+==[A-Za-z0-9_.+-]+", line) for line in pins)
