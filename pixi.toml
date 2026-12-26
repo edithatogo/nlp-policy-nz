@@ -11,7 +11,7 @@ platforms = ["win-64", "linux-64", "osx-arm64"]
 macos = "14.0"
 
 [dependencies]
-python = ">=3.15.3,<3.16"
+python = ">=3.11.18,<3.15"
 pip = "*"
 rust = ">=1.100.1"
 vale = ">=3.32.0"
@@ -22,7 +22,7 @@ git = "*"
 polars = ">=2.2.0"
 pyarrow = ">=16.1.0"
 spacy = { version = ">=3.8.21", env-markers = "python_version < '3.14'" }
-en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl", env-markers = "python_version < '3.14'" }
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85", env-markers = "python_version < '3.14'" }
 transformers = ">=5.27.1"
 torch = { version = ">=2.16.0", env-markers = "python_version < '3.14'" }
 bitsandbytes = { version = ">=0.51.0", env-markers = "python_version < '3.14'" }
@@ -36,7 +36,7 @@ types-beautifulsoup4 = ">=4.12.0.20250516"
 narwhals = ">=2.31.0"
 lancedb = ">=0.42.1"
 # NetworkX 3.7 requires Python >=3.12; keep Python 3.11 compatible.
-networkx = ">=3.7"
+networkx = ">=3.6.1"
 ruff = ">=0.17.8"
 tach = ">=0.35.3"
 import-linter = ">=2.18"
@@ -58,9 +58,9 @@ uvicorn = ">=0.58.0"
 opentelemetry-api = ">=1.46.2"
 opentelemetry-sdk = ">=1.46.2"
 opentelemetry-exporter-otlp = ">=1.46.2"
-accelerate = ">=1.16.0"
-peft = ">=0.22.0"
-trl = ">=1.20.0"
+accelerate = { version = ">=1.16.0", env-markers = "python_version < '3.14'" }
+peft = { version = ">=0.22.0", env-markers = "python_version < '3.14'" }
+trl = { version = ">=1.20.0", env-markers = "python_version < '3.14'" }
 wandb = ">=0.32.0"
 memray = { version = ">=1.20.0", env-markers = "sys_platform != 'win32'" }
 pytest-benchmark = ">=5.3.1"
@@ -75,22 +75,22 @@ detect-secrets = ">=1.5.0"
 GitPython = ">=3.2.1"
 
 [feature.py311.dependencies]
-python = "3.15.*"
+python = "3.11.*"
 
 [feature.py312.dependencies]
-python = "3.15.*"
+python = "3.12.*"
 
 [feature.py312.pypi-dependencies]
 networkx = ">=3.7"
 
 [feature.py313.dependencies]
-python = "3.15.*"
+python = "3.13.*"
 
 [feature.py313.pypi-dependencies]
 networkx = ">=3.7"
 
 [feature.py314.dependencies]
-python = "3.15.*"
+python = "3.14.*"
 
 [feature.py314.pypi-dependencies]
 networkx = ">=3.7"
@@ -138,7 +138,7 @@ check-boundaries = "tach check"
 test = "pytest"
 coverage = "pytest -p no:tach --ignore=tests/benchmarks --cov=src --cov-report=html --cov-report=xml"
 coverage-ci = "pytest tests/smoke tests/test_quality_infrastructure.py tests/test_track23_evidence.py tests/test_smoke.py tests/test_akn_v3.py --cov=src --cov-report=xml --cov-report=html --cov-fail-under=0"
-mutation = "mutatest --src src/nlp_policy_nz/ --tests tests/"
+mutation = 'pixi run --frozen -e mutation mutatest --src src/nlp_policy_nz/ --testcmds "pixi run --frozen -e py312 python -m pytest tests/"'
 archive-assurance = "python scripts/archive_assurance.py"
 profile = "pixi run -e profiling profile-scalene"
 memray = "python scripts/memray_trace.py --help"
@@ -158,3 +158,5 @@ lingua-language-detector = { version = ">=2.2.0,<3.0.0", env-markers = "sys_plat
 
 [feature.mutation.pypi-dependencies]
 mutatest = ">=3.1.0"
+# mutatest imports setuptools.find_packages on startup.
+setuptools = ">=84.1.0"

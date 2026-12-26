@@ -7,7 +7,7 @@ name = "nlp_policy_nz"
 version = "0.1.0"
 description = "SOTA shared core NLP pipeline for New Zealand legislation and Hansard corpora"
 readme = "README.md"
-requires-python = ">=3.15.3"
+requires-python = ">=3.11.18"
 license = { text = "MIT" }
 authors = [{ name = "Maintainer" }]
 dependencies = [
@@ -21,7 +21,8 @@ dependencies = [
     "polars>=2.2.0",
     "pyarrow>=16.0.0",
     "lancedb>=0.42.1",
-    "networkx>=3.7",
+    "networkx>=3.6.1,<3.7; python_version < '3.12'",
+    "networkx>=3.7; python_version >= '3.12'",
     "rdflib>=7.6.0",
     "requests>=2.34.2",
     "xmlschema>=4.3.2",
@@ -29,7 +30,7 @@ dependencies = [
     "pypdf>=7.4.2",
     "PyYAML>=6.0.5",
     "loguru>=0.8.0",
-    "lingua-language-detector>=2.2.0,<3.0.0; python_version < '3.13' and sys_platform != 'win32'",
+    "lingua-language-detector>=2.2.0,<3.0.0; python_version == '3.12' and sys_platform != 'win32'",
     "datasets>=5.2.0",
     "huggingface_hub>=2.8.0",
     "opentelemetry-api>=1.46.2",
@@ -45,7 +46,6 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "hypothesis>=6.179.0",
-    "mutatest>=3.1.0; python_version < '3.13'",
     "ruff>=0.17.8",
     "tach>=0.35.3",
     "complexipy>=0.2.2",
@@ -61,6 +61,11 @@ dev = [
     "cvss>=3.6",
     "bandit>=1.9.4",
     "detect-secrets>=1.5.0",
+]
+# The legacy CLI requires coverage <6. Install it separately from pytest-cov.
+mutation = [
+    "mutatest>=3.1.0; python_version < '3.13'",
+    "setuptools>=84.1.0; python_version < '3.13'",
 ]
 client = [
     "httpx>=0.29.0",
@@ -79,21 +84,23 @@ ml = [
     "bitsandbytes>=0.51.0; python_version < '3.14'",
 ]
 unstructured = [
-    "unstructured>=0.15.14",
+    "unstructured>=0.15.14; python_version < '3.14'",
 ]
+# vLLM 0.36 requires setuptools <81 above 3.11. Keep the local Linux
+# evaluation lane separate from the production API and ML profiles.
 vllm = [
-    "vllm>=0.36.0",
+    "vllm>=0.36.0; python_version == '3.11' and sys_platform == 'linux'",
 ]
 faiss = ["faiss-cpu>=1.16.1"]
 qdrant = ["qdrant-client>=1.21.0"]
 rag = ["haystack-ai>=3.6.0"]
 orchestration = ["haystack-ai>=3.6.0"]
 training = [
-    "accelerate>=1.16.0",
-    "peft>=0.22.0",
-    "trl>=1.20.0",
+    "accelerate>=1.16.0; python_version < '3.14'",
+    "peft>=0.22.0; python_version < '3.14'",
+    "trl>=1.20.0; python_version < '3.14'",
     "wandb>=0.32.0",
-    "flash-attn>=2.8.3.post2; platform_system == 'Linux'",
+    "flash-attn>=2.8.3.post2; python_version < '3.14' and platform_system == 'Linux'",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -288,3 +295,11 @@ default_threshold = 0.10
 current = ".tmp/benchmarks/pytest-benchmark.json"
 json_report = ".tmp/benchmarks/benchmark-regression.json"
 html_report = ".tmp/benchmarks/benchmark-regression.html"
+
+[tool.uv]
+constraint-dependencies = ["setuptools>=84.1.0"]
+conflicts = [
+    [{ extra = "dev" }, { extra = "mutation" }],
+    [{ extra = "vllm" }, { extra = "api" }],
+    [{ extra = "vllm" }, { extra = "ml" }],
+]

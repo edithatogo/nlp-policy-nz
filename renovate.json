@@ -62,6 +62,30 @@
       "automergeType": "branch",
       "commitMessagePrefix": "chore(deps):",
       "labels": ["dependencies", "pre-commit", "automated", "auto-merge"]
+    },
+    {
+      "description": "Keep interpreter and NetworkX compatibility changes together for matrix review.",
+      "matchManagers": [
+        "pixi",
+        "pep621"
+      ],
+      "matchFileNames": [
+        "/^pixi\\.toml$/",
+        "/^pyproject\\.toml$/"
+      ],
+      "matchPackageNames": [
+        "python",
+        "networkx"
+      ],
+      "groupName": "Python runtime compatibility",
+      "groupSlug": "python-runtime-compatibility",
+      "automerge": false,
+      "automergeType": "pr",
+      "labels": [
+        "dependencies",
+        "python",
+        "requires-review"
+      ]
     }
   ],
   "pep621": {
@@ -79,7 +103,7 @@
   "separateMajorMinor": true,
   "separateMultipleMajor": false,
   "separateMinorPatch": true,
-  "dependencyDashboard": false,
+  "dependencyDashboard": { "enabled": false },
   "suppressNotifications": ["prEditedNotification"],
   "rebaseWhen": "behind-base-branch",
   "platformAutomerge": true,

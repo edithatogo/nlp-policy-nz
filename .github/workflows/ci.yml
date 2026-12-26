@@ -56,8 +56,20 @@ jobs:
           dockerfile: Dockerfile
           ignore: DL3008
 
+      - name: Check Pixi lock consistency
+        run: pixi lock --check --offline --no-install
       - name: Install environment
         run: CI=true pixi install -e "$PIXI_ENVIRONMENT" --frozen --skip-with-deps scalene
+
+      - name: Verify the selected Python interpreter
+        run: |
+          pixi run --as-is -e "$PIXI_ENVIRONMENT" python -c '
+          import os, sys
+          expected = os.environ["PYTHON_VERSION"]
+          actual = ".".join(map(str, sys.version_info[:2]))
+          if actual != expected:
+              sys.exit(f"Expected Python {expected}, found {actual}")
+          '
 
       - name: Supply-chain dependency audit
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
@@ -82,7 +94,7 @@ jobs:
         run: pixi run --as-is -e "$PIXI_ENVIRONMENT" python scripts/check_commit_message.py
 
       - name: Track 23 CI/config validation
-        run: CI=true pixi run --as-is -e "$PIXI_ENVIRONMENT" test -- tests/smoke tests/test_quality_infrastructure.py tests/test_track23_evidence.py -q
+        run: CI=true pixi run --as-is -e "$PIXI_ENVIRONMENT" test -- tests/smoke tests/test_quality_infrastructure.py tests/test_track23_evidence.py tests/test_runtime_matrix.py -q
 
       - name: Smoke tests (fast)
         run: CI=true pixi run --as-is -e "$PIXI_ENVIRONMENT" test -x tests/test_smoke.py
@@ -138,7 +150,7 @@ jobs:
 
       - name: Upload SBOM artifact
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: nlp-policy-nz-sbom-${{ matrix.os }}-py${{ matrix.python-version }}
           path: .tmp/sbom/nlp-policy-nz.cdx.json
@@ -169,7 +181,7 @@ jobs:
 
       - name: Upload matrix status artifact
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ci-status-${{ matrix.os }}-py${{ matrix.python-version }}
           path: .tmp/ci-status/status.json
@@ -182,7 +194,8 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         uses: codecov/codecov-action@v7
         with:
-          file: ./coverage.xml
+          files: ./coverage.xml
+          disable_search: true
           fail_ci_if_error: false
           use_oidc: true
 

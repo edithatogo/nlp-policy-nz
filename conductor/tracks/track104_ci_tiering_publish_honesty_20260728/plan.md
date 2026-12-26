@@ -25,6 +25,26 @@ Track issue: [#201](https://github.com/edithatogo/nlp-policy-nz/issues/201)
   Verify hosted benchmark execution separately. This change does not
   refresh the baseline or change publication or write permissions.
 
+- [~] Restore the [documented Python lanes](../../../docs/python-runtime-matrix.md)
+  after [CI](https://github.com/edithatogo/nlp-policy-nz/actions/runs/51964996403)
+  and [container smoke](https://github.com/edithatogo/nlp-policy-nz/actions/runs/51964996452)
+  failed on #428. Both named environments resolved Python 3.15 and omitted
+  spaCy. The Windows lane also attempted a NumPy source build.
+  Check the manifest, all locked platforms, actual CI interpreter and
+  Renovate grouping. Retain the isolated tools introduced by #427.
+  The initial local checks failed on the Python range, ML layout and
+  mutation tool location on both 3.11.18 and 3.12.16.
+  The [scheduled Conductor job](https://github.com/edithatogo/nlp-policy-nz/actions/runs/51975246592)
+  also rejected the stale lock before track processing. Require a lock check
+  before frozen CI installs. Check all 13 Pixi environments across three
+  platforms. Reconcile optional uv groups without reversing #424. Verify
+  the [runtime boundaries](../../../docs/python-runtime-matrix.md#separate-tool-environments)
+  and require a separate hosted result. Keep the research and release gates intact.
+- [~] Reconcile the Node 24 pins adopted by #393 and #394. The old pin
+  contract rejected 45 references. Use the same upload action across all
+  callers, retain full commit pins and require all three actions to be present.
+  Preserve existing triggers, permissions and publication conditions.
+
 ## Phase 0: PR fast lane ([#216](https://github.com/edithatogo/nlp-policy-nz/issues/216))
 
 - [ ] Task: Red — workflow contract tests / documented matrix assertions
