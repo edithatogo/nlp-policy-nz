@@ -40,7 +40,7 @@ FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PATH=/opt/pixi/bin:/app/.pixi/envs/default/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/bin
+    PATH=/opt/pixi/bin:/app/.pixi/envs/py312/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/bin
 
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser
 
