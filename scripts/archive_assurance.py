@@ -251,6 +251,7 @@ def check_mutation(repo_root: Path) -> dict[str, str]:
     command = [
         "pixi",
         "run",
+        "--frozen",
         "-e",
         "mutation",
         "python",
