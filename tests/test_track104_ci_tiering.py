@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -36,3 +38,15 @@ def test_fast_lane_keeps_security_and_secondary_os_smoke():
     assert "SAST" in workflow
     assert "SBOM" in workflow
     assert "windows-latest, 3.12 smoke" in workflow
+
+
+def test_benchmark_jobs_use_frozen_pixi_without_implicit_install_or_cache():
+    for name in ("benchmark.yml", "benchmark-update.yml"):
+        workflow = yaml.safe_load((ROOT / ".github/workflows" / name).read_text(encoding="utf-8"))
+        for job in workflow["jobs"].values():
+            steps = job["steps"]
+            (setup,) = [s for s in steps if s.get("uses", "").startswith("prefix-dev/setup-pixi@")]
+            assert setup["with"]["run-install"] is False
+            assert setup["with"]["cache"] is False
+            commands = [s.get("run", "") for s in steps[steps.index(setup) + 1 :]]
+            assert any(cmd.startswith("CI=true pixi install -e py312 --frozen") for cmd in commands)
