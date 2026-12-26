@@ -18,7 +18,7 @@ jobs:
           import re, pathlib
           p = pathlib.Path("pixi.toml")
           s = p.read_text()
-          print("\n".join(l for l in s.splitlines() if "lingua" in l or "semgrep" in l or "memray" in l))
+          print("\n".join(l for l in s.splitlines() if "lingua" in l or "semgrep" in l or "security" in l))
           def mark(text, name):
               pat = re.compile(rf'^(?P<indent>\s*){re.escape(name)}\s*=\s*"(?P<ver>[^"]+)"\s*$', re.M)
               def repl(m):
@@ -29,6 +29,11 @@ jobs:
           s = mark(s, "lingua-language-detector")
           s = mark(s, "lingua")
           s = mark(s, "semgrep")
+          sec = 'security = { features = ["py312", "security"], no-default-feature = true, solve-group = "security" }'
+          s, n = re.subn(r'^security\s*=.*$', sec, s, count=1, flags=re.M)
+          print("security env replacements", n)
+          if n == 0:
+              s = s.replace("[environments]", "[environments]\n" + sec, 1)
           p.write_text(s)
           q = pathlib.Path("pyproject.toml")
           t = q.read_text()
@@ -51,5 +56,5 @@ jobs:
           git config user.email "edithatogo@users.noreply.github.com"
           git add pixi.toml pixi.lock pyproject.toml .github/workflows/temp-velma-pixi-win64.yml
           git diff --cached --stat
-          git commit -m "build(pixi): move lingua and semgrep out of win-64 environments" -m "Velma annotation: Dylan approved moving semgrep/lingua out of the default/win64 pixi env. Public repo only. Lingua is excluded on win32 via markers in pixi and pyproject; semgrep (security feature) is likewise excluded on win32. Lock regenerated with pixi lock in a temporary workflow, which removes itself in this commit."
+          git commit -m "build(pixi): move lingua and semgrep out of win-64 environments" -m "Velma annotation: Dylan approved moving semgrep/lingua out of the default/win64 pixi env. Public repo only. Lingua is excluded on win32 via env-markers in pixi and a marker in pyproject, so it is out of the default win-64 solve. Semgrep is excluded on win32 and its security environment no longer includes the default feature (no-default-feature, py312, own solve-group), removing the opentelemetry-sdk conflict with the base environment. Lock regenerated with pixi lock in a temporary workflow, which removes itself in this commit."
           git push origin HEAD:${{ github.ref_name }}
