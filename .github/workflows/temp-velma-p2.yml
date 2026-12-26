@@ -1,0 +1,47 @@
+name: temp-velma-p2
+on:
+  push:
+    branches: ["velma/**"]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Fix P2s from PR 427 review
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path("pixi.toml"); s = p.read_text()
+          if 'msgspec' not in s.split('[feature.language-id.pypi-dependencies]')[1].split('[')[0]:
+              s = s.replace('[feature.language-id.pypi-dependencies]', '[feature.language-id.pypi-dependencies]\nmsgspec = ">=0.23.0"', 1)
+          if 'pytest' not in s.split('[feature.mutation.pypi-dependencies]')[1].split('[')[0]:
+              s = s.replace('[feature.mutation.pypi-dependencies]', '[feature.mutation.pypi-dependencies]\npytest = ">=8,<9"', 1)
+          p.write_text(s)
+          f = pathlib.Path("scripts/archive_assurance.py"); u = f.read_text()
+          u = u.replace('[sys.executable, str(ROOT / "scripts" / "run_mutatest_compat.py")]', '["pixi", "run", "-e", "mutation", "python", str(ROOT / "scripts" / "run_mutatest_compat.py")]', 1)
+          u = u.replace('env={**os.environ, "PYTHONUTF8": "1"}', 'env={**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": str(ROOT / "src")}', 1)
+          f.write_text(u)
+          print('patched')
+          PY
+          grep -A3 -E "feature.(language-id|mutation)" pixi.toml
+          grep -n "run_mutatest_compat" scripts/archive_assurance.py
+          python3 -m py_compile scripts/archive_assurance.py
+          curl -fsSL https://pixi.sh/install.sh | bash
+          export PATH="$HOME/.pixi/bin:$PATH"
+          pixi lock
+          pixi run -e language-id python -c "import msgspec, lingua; print('language-id imports ok')"
+          pixi run -e mutation python -c "import mutatest, pytest; print('mutation imports ok')"
+          git diff --stat
+      - name: Commit and remove temp workflow
+        run: |
+          rm .github/workflows/temp-velma-p2.yml
+          git config user.name "edithatogo"
+          git config user.email "edithatogo@users.noreply.github.com"
+          git add pixi.toml pixi.lock scripts/archive_assurance.py .github/workflows/temp-velma-p2.yml
+          git diff --cached --stat
+          git commit -m "fix(pixi): address PR 427 P2s for language-id and mutation envs" -m "Velma annotation: follow-up to merged PR #427 (public repo only). Add msgspec to the isolated language-id environment so guard/language_id.py imports there, add pytest to the mutation environment, and route scripts/archive_assurance.py mutatest invocation through pixi run -e mutation with PYTHONPATH=src instead of sys.executable in the default environment. Lock regenerated and both environments import-checked in a temporary workflow, which removes itself in this commit."
+          git push origin HEAD:${{ github.ref_name }}
