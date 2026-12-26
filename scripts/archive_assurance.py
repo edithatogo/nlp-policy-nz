@@ -249,12 +249,17 @@ def check_performance() -> dict[str, float]:
 def check_mutation(repo_root: Path) -> dict[str, str]:
     """Run a fixed-seed archive mutation sample and fail on survivors/errors."""
     command = [
-        sys.executable,
+        "pixi",
+        "run",
+        "--frozen",
+        "-e",
+        "mutation",
+        "python",
         str(ROOT / "scripts" / "run_mutatest_compat.py"),
         "--src",
         "src/nlp_policy_nz/archive",
         "--testcmds",
-        f'"{sys.executable}" -m pytest -p no:tach tests/test_archive_schema.py tests/test_archive_assurance.py -q',
+        '"python" -m pytest -p no:tach tests/test_archive_schema.py tests/test_archive_assurance.py -q',
         "--mode",
         "sd",
         "--nlocations",
@@ -266,6 +271,7 @@ def check_mutation(repo_root: Path) -> dict[str, str]:
         "--nocov",
     ]
     environment = os.environ.copy()
+    environment["PYTHONPATH"] = str(ROOT / "src")
     environment["PYTEST_ADDOPTS"] = (
         "tests/test_archive_schema.py tests/test_archive_assurance.py -q"
     )

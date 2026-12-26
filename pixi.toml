@@ -116,6 +116,8 @@ profile-scalene = "scalene --reduced-profile --html --outfile docs/profiling.htm
 semgrep = ">=1.189.0"
 
 [environments]
+language-id = { features = ["legacy312", "language-id"], no-default-feature = true, solve-group = "language-id" }
+mutation = { features = ["legacy312", "mutation"], no-default-feature = true, solve-group = "mutation" }
 default = ["py312", "cpu"]
 production = ["py312", "cpu"]
 cpu = ["py312", "cpu"]
@@ -150,3 +152,17 @@ track20-smoke = "python -c \"import sys; sys.path.insert(0, 'src'); from nlp_pol
 typecheck = "basedpyright src"
 typecheck-ci = "basedpyright --version && python -m py_compile src/nlp_policy_nz/__init__.py src/nlp_policy_nz/cli/main.py src/nlp_policy_nz/guard/__init__.py"
 check = { depends-on = ["lint", "format", "check-complexity", "check-boundaries", "test"] }
+
+[feature.legacy312.dependencies]
+python = "3.12.*"
+
+[feature.language-id.pypi-dependencies]
+msgspec = ">=0.23.0"
+lingua-language-detector = { version = ">=2.2.0,<3.0.0", env-markers = "sys_platform != 'win32'" }
+
+[feature.mutation.pypi-dependencies]
+pytest = ">=8,<9"
+mutatest = ">=3.1.0"
+pydantic = ">=2.14.4"
+pyarrow = ">=16.0.0"
+hypothesis = ">=6.170"

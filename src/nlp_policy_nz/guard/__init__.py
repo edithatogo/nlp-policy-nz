@@ -13,12 +13,13 @@ from nlp_policy_nz.guard.normalizer import (
     normalize_text,
     preserve_macrons,
 )
-from nlp_policy_nz.guard.tokenizer_exceptions import (
-    TE_REO_LEXICAL_ATOM_SET,
-    TE_REO_PREFIXES,
-    build_tokenizer_exceptions,
-    create_maori_guard_component,
-)
+
+_TOKENIZER_EXPORTS = {
+    "TE_REO_LEXICAL_ATOM_SET",
+    "TE_REO_PREFIXES",
+    "build_tokenizer_exceptions",
+    "create_maori_guard_component",
+}
 
 _LANGUAGE_EXPORTS = {"LanguageIdentifier", "LanguageResult"}
 
@@ -37,7 +38,11 @@ __all__: list[str] = [
 
 
 def __getattr__(name: str) -> object:
-    """Load optional language detection exports only when requested."""
+    """Load the tokenizer and language detector independently."""
+    if name in _TOKENIZER_EXPORTS:
+        from nlp_policy_nz.guard import tokenizer_exceptions
+
+        return getattr(tokenizer_exceptions, name)
     if name in _LANGUAGE_EXPORTS:
         from nlp_policy_nz.guard.language_id import LanguageIdentifier, LanguageResult
 

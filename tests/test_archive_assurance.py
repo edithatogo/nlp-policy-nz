@@ -71,5 +71,5 @@ def test_mutation_command_uses_pinned_compatibility_launcher(monkeypatch: pytest
     from scripts.archive_assurance import check_mutation
 
     check_mutation(Path.cwd())
-    assert captured[0].endswith("python.exe")
-    assert captured[1].endswith("run_mutatest_compat.py")
+    assert captured[:6] == ["pixi", "run", "--frozen", "-e", "mutation", "python"]
+    assert captured[6].endswith("run_mutatest_compat.py")
