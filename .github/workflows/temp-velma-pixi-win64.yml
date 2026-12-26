@@ -12,36 +12,61 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.ref_name }}
-      - name: Move lingua and semgrep out of win-64 solves
+      - name: Move lingua and semgrep out of default and win-64 solves
         run: |
           python3 - <<'PY'
           import re, pathlib
           p = pathlib.Path("pixi.toml")
           s = p.read_text()
-          print("\n".join(l for l in s.splitlines() if "lingua" in l or "semgrep" in l or "security" in l))
+          # lingua: capture version, remove from base pypi-dependencies
+          m = re.search(r'^lingua-language-detector\s*=\s*"([^"]+)"\s*$', s, re.M)
+          assert m, "lingua line not found"
+          lingua_ver = m.group(1)
+          s = re.sub(r'^lingua-language-detector\s*=.*\n', '', s, count=1, flags=re.M)
+          # semgrep: keep in feature.security but exclude win32
           def mark(text, name):
               pat = re.compile(rf'^(?P<indent>\s*){re.escape(name)}\s*=\s*"(?P<ver>[^"]+)"\s*$', re.M)
-              def repl(m):
-                  return f"{m.group('indent')}{name} = {{ version = \"{m.group('ver')}\", env-markers = \"sys_platform != 'win32'\" }}"
-              new, n = pat.subn(repl, text)
-              print(name, "pixi replacements", n)
+              new, n = pat.subn(lambda mm: f"{mm.group('indent')}{name} = {{ version = \"{mm.group('ver')}\", env-markers = \"sys_platform != 'win32'\" }}", text)
+              print(name, n)
               return new
-          s = mark(s, "lingua-language-detector")
-          s = mark(s, "lingua")
           s = mark(s, "semgrep")
-          sec = 'security = { features = ["py312", "security"], no-default-feature = true, solve-group = "security" }'
+          # isolated python 3.12 features/environments (lingua/semgrep have no cp315 wheels)
+          if "feature.legacy312" not in s:
+              s += f'''
+          [feature.legacy312.dependencies]
+          python = "3.12.*"
+
+          [feature.language-id.pypi-dependencies]
+          lingua-language-detector = {{ version = "{lingua_ver}", env-markers = "sys_platform != 'win32'" }}
+          '''
+          sec = 'security = { features = ["legacy312", "security"], no-default-feature = true, solve-group = "security" }'
           s, n = re.subn(r'^security\s*=.*$', sec, s, count=1, flags=re.M)
-          print("security env replacements", n)
-          if n == 0:
-              s = s.replace("[environments]", "[environments]\n" + sec, 1)
+          print("security env", n)
+          lang = 'language-id = { features = ["legacy312", "language-id"], no-default-feature = true, solve-group = "language-id" }'
+          if "language-id =" not in s:
+              s = s.replace("[environments]", "[environments]\n" + lang, 1)
+              if n == 0:
+                  s = s.replace("[environments]", "[environments]\n" + sec, 1)
           p.write_text(s)
           q = pathlib.Path("pyproject.toml")
           t = q.read_text()
-          t2, n = re.subn(r'"(lingua-language-detector[^"]*?)"', r'"\1; sys_platform != \'win32\'"', t, count=1)
-          print("pyproject lingua replacements", n)
-          q.write_text(t2)
+          t, n = re.subn(r'"(lingua-language-detector[^"]*?)"', r'"\1; python_version < \'3.13\' and sys_platform != \'win32\'"', t, count=1)
+          print("pyproject", n)
+          q.write_text(t)
+          # optional lingua import in default (py315/win64) environment
+          f = pathlib.Path("src/nlp_policy_nz/guard/language_id.py")
+          u = f.read_text()
+          u = u.replace("from lingua import Language, LanguageDetector, LanguageDetectorBuilder", "try:\n    from lingua import Language, LanguageDetector, LanguageDetectorBuilder\nexcept ImportError:  # lingua lives in the isolated language-id pixi env (py312, non-win32)\n    Language = LanguageDetector = LanguageDetectorBuilder = None  # type: ignore[assignment,misc]", 1)
+          u = u.replace("        self._min_confidence = min_confidence", "        if LanguageDetectorBuilder is None:\n            raise ImportError('lingua is not installed in this environment; use the language-id pixi environment (Python 3.12, non-Windows)')\n        self._min_confidence = min_confidence", 1)
+          f.write_text(u)
+          for tf in pathlib.Path("tests").rglob("test_language_id.py"):
+              v = tf.read_text()
+              if "importorskip" not in v:
+                  v = v.replace("from lingua import", "pytest.importorskip('lingua')\nfrom lingua import", 1)
+                  tf.write_text(v)
+                  print("patched", tf)
           PY
-          grep -RInE "(^| )((from|import) lingua|lingua-language-detector|semgrep)" src tests pixi.toml pyproject.toml | head -100 || true
+          grep -RInE "lingua|semgrep|legacy312|language-id" pixi.toml pyproject.toml src/nlp_policy_nz/guard/language_id.py | head -80
       - name: Install pixi and regenerate lock
         run: |
           curl -fsSL https://pixi.sh/install.sh | bash
@@ -54,7 +79,7 @@ jobs:
           rm .github/workflows/temp-velma-pixi-win64.yml
           git config user.name "edithatogo"
           git config user.email "edithatogo@users.noreply.github.com"
-          git add pixi.toml pixi.lock pyproject.toml .github/workflows/temp-velma-pixi-win64.yml
+          git add pixi.toml pixi.lock pyproject.toml src/nlp_policy_nz/guard/language_id.py tests .github/workflows/temp-velma-pixi-win64.yml
           git diff --cached --stat
-          git commit -m "build(pixi): move lingua and semgrep out of win-64 environments" -m "Velma annotation: Dylan approved moving semgrep/lingua out of the default/win64 pixi env. Public repo only. Lingua is excluded on win32 via env-markers in pixi and a marker in pyproject, so it is out of the default win-64 solve. Semgrep is excluded on win32 and its security environment no longer includes the default feature (no-default-feature, py312, own solve-group), removing the opentelemetry-sdk conflict with the base environment. Lock regenerated with pixi lock in a temporary workflow, which removes itself in this commit."
+          git commit -m "build(pixi): move lingua and semgrep out of default/win-64 environments" -m "Velma annotation: Dylan approved moving semgrep/lingua out of the default/win64 pixi env. Public repo only. Neither has cp315 wheels and semgrep conflicts with the base opentelemetry-sdk pin, so lingua moves from base dependencies into an isolated language-id environment and semgrep's security environment drops the default feature; both use a legacy312 (Python 3.12) feature, their own solve-groups, and win32 env-markers. pyproject marks lingua for python<3.13 non-win32, the lingua import becomes optional with a clear error, and its tests skip when lingua is absent. Lock regenerated with pixi lock in a temporary workflow, which removes itself in this commit."
           git push origin HEAD:${{ github.ref_name }}
