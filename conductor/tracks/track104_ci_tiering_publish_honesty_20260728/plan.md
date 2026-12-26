@@ -2,6 +2,13 @@
 
 Track issue: [#201](https://github.com/edithatogo/nlp-policy-nz/issues/201)
 
+## Public privacy maintenance, 26 December 2026
+
+- [~] Verify the shared privacy pin and the complete local history. Retain
+  the weekly schedule, merge queue, repository profile and Ubuntu runner.
+- [ ] Validate the default-branch push and a full hosted run separately.
+  Keep publication, self-heal approval and data access settings unchanged.
+
 ## Phase 0: PR fast lane ([#216](https://github.com/edithatogo/nlp-policy-nz/issues/216))
 
 - [ ] Task: Red — workflow contract tests / documented matrix assertions
