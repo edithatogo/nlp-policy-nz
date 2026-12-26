@@ -21,14 +21,15 @@ jobs:
         uses: prefix-dev/setup-pixi@v0
         with:
           cache: true
+          run-install: false
 
       - name: Install environment
-        run: CI=true pixi install
+        run: CI=true pixi install -e py312 --frozen
 
       - name: Run benchmark harness
         run: |
           mkdir -p .tmp/benchmarks artifacts/baselines
-          CI=true pixi run pytest tests/benchmarks -q --benchmark-only --benchmark-disable-gc --benchmark-min-rounds=20 --benchmark-sort=mean --benchmark-json=.tmp/benchmarks/pytest-benchmark.json
+          CI=true pixi run --frozen -e py312 pytest tests/benchmarks -q --benchmark-only --benchmark-disable-gc --benchmark-min-rounds=20 --benchmark-sort=mean --benchmark-json=.tmp/benchmarks/pytest-benchmark.json
 
       - name: Update committed benchmark baseline
         run: |
