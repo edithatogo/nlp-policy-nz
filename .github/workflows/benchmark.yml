@@ -26,14 +26,25 @@ jobs:
       - name: Determine benchmark scope
         id: scope
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          base_sha='${{ github.event.pull_request.base.sha }}'
-          changed_files="$(git diff --name-only "$base_sha" '${{ github.sha }}' | grep -Ev '^src/nlp_policy_nz/quality/monitoring\\.py$' || true)"
-          if printf '%s\\n' "$changed_files" | grep -Eq '^(src/|tests/benchmarks/|scripts/compare_benchmarks\\.py$|config/benchmark_thresholds\\.json$|pixi\\.lock$|pixi\\.toml$|pyproject\\.toml$)'; then
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "relevant=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          # Keep both sides of renames and fail the step if Git cannot compare the revisions.
+          git diff --name-only --no-renames -z "${BASE_SHA:?Missing PR base}" "$GITHUB_SHA" -- > "$RUNNER_TEMP/benchmark-files"
+          pattern='^([.]github/workflows/benchmark(-update)?[.]yml$|src/|tests/benchmarks/|scripts/compare_benchmarks\.py$|config/benchmark_thresholds\.json$|pixi\.lock$|pixi\.toml$|pyproject\.toml$)'
+          relevant=false
+          while IFS= read -r -d '' path; do
+            if [[ "$path" != src/nlp_policy_nz/quality/monitoring.py && "$path" =~ $pattern ]]; then
+              relevant=true
+              break
+            fi
+          done < "$RUNNER_TEMP/benchmark-files"
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
 
       - name: Validate profiling runner CLIs
         if: steps.scope.outputs.relevant == 'true'
@@ -45,7 +56,7 @@ jobs:
         if: steps.scope.outputs.relevant == 'true'
         run: |
           mkdir -p .tmp/benchmarks
-          CI=true pixi run --frozen -e py312 pytest tests/benchmarks -q --benchmark-only --benchmark-disable-gc --benchmark-sort=mean --benchmark-json=.tmp/benchmarks/pytest-benchmark.json
+          CI=true pixi run --frozen -e py312 pytest tests/benchmarks -q --benchmark-only --benchmark-disable-gc --benchmark-min-rounds=20 --benchmark-sort=mean --benchmark-json=.tmp/benchmarks/pytest-benchmark.json
 
       - name: Compare benchmark results against baseline
         if: steps.scope.outputs.relevant == 'true'

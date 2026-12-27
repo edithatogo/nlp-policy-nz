@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 from scripts.compare_benchmarks import (
     compare_benchmarks,
@@ -125,11 +128,89 @@ def test_track42_workflows_wire_comparison_and_baseline_update() -> None:
     assert "--baseline artifacts/baselines/pytest-benchmark.json" in benchmark_workflow
     assert "benchmark-regression.html" in benchmark_workflow
     assert "Determine benchmark scope" in benchmark_workflow
+    assert "benchmark(-update)?[.]yml" in benchmark_workflow
     assert "steps.scope.outputs.relevant == 'true'" in benchmark_workflow
     assert "fetch-depth: 0" in benchmark_workflow
     assert "branches: [master]" in update_workflow
     assert "artifacts/baselines/pytest-benchmark.json" in update_workflow
-    assert "git-auto-commit-action" in update_workflow
+    for workflow in (benchmark_workflow, update_workflow):
+        assert "--benchmark-min-rounds=20" in workflow
+    assert "contents: read" in update_workflow
+    assert "contents: write" not in update_workflow
+    assert "persist-credentials: false" in update_workflow
+    assert "git-auto-commit-action" not in update_workflow
+    assert "git push" not in update_workflow
+    assert (
+        "git diff --binary --full-index -- artifacts/baselines/pytest-benchmark.json"
+        in update_workflow
+    )
+    assert "actions/upload-artifact@" in update_workflow
+    assert "artifacts/baselines/benchmark-baseline.patch" in update_workflow
+    assert "if-no-files-found: error" in update_workflow
+
+
+@pytest.mark.parametrize(
+    ("event", "paths", "expected"),
+    [
+        ("workflow_dispatch", None, "true"),
+        ("pull_request", None, "error"),
+        ("pull_request", [], "false"),
+        ("pull_request", ["docs/news.md", "src/nlp_policy_nz/quality/monitoring.py"], "false"),
+        ("pull_request", ["docs/file\nsrc/example.py"], "false"),
+        ("pull_request", ["src/example.py", *(["docs/news.md"] * 20000)], "true"),
+        ("pull_request", [".github/workflows/benchmark.yml"], "true"),
+        ("pull_request", [".github/workflows/benchmark-update.yml"], "true"),
+        ("pull_request", ["pyproject.toml"], "true"),
+    ],
+    ids=[
+        "manual",
+        "failed-diff",
+        "empty",
+        "unrelated",
+        "newline",
+        "large",
+        "comparison",
+        "baseline",
+        "project",
+    ],
+)
+def test_benchmark_scope(tmp_path, event, paths, expected):
+    """Exercise the real Bash step without a checkout, network or benchmark execution."""
+    workflow = yaml.safe_load((ROOT / ".github/workflows/benchmark.yml").read_bytes())
+    steps = workflow["jobs"]["benchmark"]["steps"]
+    scope = next(step for step in steps if step.get("id") == "scope")
+    if paths is not None:
+        (tmp_path / "changes").write_bytes(b"".join(p.encode() + b"\0" for p in paths))
+    git = """
+    git() {
+        [[ "$1" == diff && " $* " == *" -z "* && " $* " == *" base head "* ]] || return 2
+        [[ -e changes ]] || return 128
+        cat changes
+    }
+    """
+    result = subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", git + scope["run"]],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "GITHUB_EVENT_NAME": event,
+            "GITHUB_OUTPUT": "result",
+            "BASE_SHA": "base",
+            "GITHUB_SHA": "head",
+            "RUNNER_TEMP": ".",
+        },
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    output = tmp_path / "result"
+    if expected == "error":
+        assert result.returncode != 0
+        assert not output.exists()
+    else:
+        assert result.returncode == 0, result.stderr
+        assert output.read_text(encoding="utf-8").splitlines() == [f"relevant={expected}"]
 
 
 def test_track42_pyproject_exposes_regression_config() -> None:
