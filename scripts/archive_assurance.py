@@ -251,8 +251,7 @@ def check_performance() -> dict[str, float]:
 
 def check_mutation(repo_root: Path) -> dict[str, str]:
     """Run a fixed-seed archive mutation sample and fail on survivors/errors."""
-    # The launcher needs mutatest's older coverage. Run its tests with the
-    # calling interpreter so they retain Hypothesis, Pydantic and PyArrow.
+    # The mutation profile supplies the launcher and its focused test dependencies.
     command = [
         "pixi",
         "run",
@@ -264,7 +263,7 @@ def check_mutation(repo_root: Path) -> dict[str, str]:
         "--src",
         "src/nlp_policy_nz/archive",
         "--testcmds",
-        f'"{sys.executable}" -m pytest -p no:tach tests/test_archive_schema.py tests/test_archive_assurance.py -q',
+        '"python" -m pytest -p no:tach tests/test_archive_schema.py tests/test_archive_assurance.py -q',
         "--mode",
         "sd",
         "--nlocations",
@@ -277,9 +276,8 @@ def check_mutation(repo_root: Path) -> dict[str, str]:
     ]
     environment = os.environ.copy()
     environment["PYTHONPATH"] = str(ROOT / "src")
-    environment["PYTEST_ADDOPTS"] = (
-        "tests/test_archive_schema.py tests/test_archive_assurance.py -q"
-    )
+    # The command already selects both files. Keep the caller from adding a second suite.
+    environment.pop("PYTEST_ADDOPTS", None)
     completed = subprocess.run(
         command,
         cwd=repo_root,

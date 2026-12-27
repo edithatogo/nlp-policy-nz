@@ -139,8 +139,8 @@ def test_isolated_tools_have_complete_runtime_dependencies() -> None:
     lock = yaml.safe_load((ROOT / "pixi.lock").read_bytes())
     wheels = {entry["pypi"]: entry["name"] for entry in lock["packages"] if "pypi" in entry}
     for feature, required in {
-        "language-id": {"msgspec", "spacy"},
-        "mutation": {"mutatest", "setuptools", "pytest"},
+        "language-id": {"msgspec"},
+        "mutation": {"mutatest", "setuptools", "pytest", "hypothesis", "pydantic", "pyarrow"},
     }.items():
         assert required <= manifest["feature"][feature]["pypi-dependencies"].keys()
         platforms = lock["environments"][feature]["packages"]
@@ -149,7 +149,27 @@ def test_isolated_tools_have_complete_runtime_dependencies() -> None:
             names = {wheels[ref["pypi"]] for ref in refs if "pypi" in ref}
             assert required <= names
             if feature == "language-id":
+                assert "spacy" not in names
                 assert ("lingua-language-detector" in names) == (platform != "win-64")
+
+
+def test_fast_ci_starts_the_archive_launcher_in_its_own_environment() -> None:
+    """Archive tests can pass when the mutation launcher cannot import setuptools."""
+    fast = yaml.safe_load((ROOT / ".github/workflows/ci-fast.yml").read_bytes())
+    steps = fast["jobs"]["ubuntu"]["steps"]
+    smoke = next(
+        step
+        for step in steps
+        if step.get("name") == "Check isolated language detection and archive test environments"
+    )
+    commands = [line.strip() for line in smoke["run"].splitlines()]
+    assert "if" not in smoke
+    assert not smoke.get("continue-on-error")
+    assert "pixi run --locked -e mutation python scripts/run_mutatest_compat.py --help" in commands
+    assert (
+        "pixi run --frozen -e mutation python -m pytest tests/test_archive_assurance.py tests/test_archive_schema.py -q"
+        in commands
+    )
 
 
 def test_ci_checks_actual_runtime_and_the_committed_matrix() -> None:

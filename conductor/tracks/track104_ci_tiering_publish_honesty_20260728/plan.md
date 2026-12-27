@@ -44,13 +44,14 @@ Track issue: [#201](https://github.com/edithatogo/nlp-policy-nz/issues/201)
   contract rejected 45 references. Use the same upload action across all
   callers, retain full commit pins and require all three actions to be present.
   Preserve existing triggers, permissions and publication conditions.
-- [~] Check both isolated Python 3.12 profiles against [PR 429](https://github.com/edithatogo/nlp-policy-nz/pull/429).
-  Importing the package needed spaCy and msgspec. Starting the mutation
-  launcher needed setuptools. Both regressions failed before the fix.
-  Local Linux checks loaded the public language exports and the actual
-  launcher help. The interpreter used for the focused tests collected
-  all 15 tests. All 39 Pixi combinations resolved, with changes confined
-  to the two profiles. Retain separate hosted, model and mutation evidence.
+- [~] Reconcile [PR 429](https://github.com/edithatogo/nlp-policy-nz/pull/429).
+  Retain the lazy tokenizer exports and both isolated smoke tests. The
+  received lock passed all 15 archive tests, but the launcher could not
+  import setuptools. Check launcher help separately. With setuptools in
+  the locked mutation profile both checks passed on Linux with Python
+  3.12.16. Importing the language guard left spaCy unloaded. Changes to
+  the previous proposal's lock selections affect only the two isolated
+  profiles. Hosted CI and a mutation run remain separate gates.
 
 - [~] Reconcile [PR 430](https://github.com/edithatogo/nlp-policy-nz/pull/430)
   with the locked Python profiles. The documentation job checks the interpreter

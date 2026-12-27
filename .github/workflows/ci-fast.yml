@@ -22,6 +22,11 @@ jobs:
         run: pixi lock --check --offline --no-install
       - name: Install environment
         run: CI=true pixi install -e py312 --frozen --skip-with-deps scalene
+      - name: Check isolated language detection and archive test environments
+        run: |
+          PYTHONPATH=src pixi run --frozen -e language-id python -c "from nlp_policy_nz.guard import LanguageIdentifier; LanguageIdentifier()"
+          pixi run --locked -e mutation python scripts/run_mutatest_compat.py --help
+          pixi run --frozen -e mutation python -m pytest tests/test_archive_assurance.py tests/test_archive_schema.py -q
       - name: Bandit SAST and dependency audit (OpenGrep runs separately)
         run: |
           pixi run --as-is -e py312 bandit -c .bandit -r src/nlp_policy_nz/ -lll -iii

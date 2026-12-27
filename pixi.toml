@@ -162,11 +162,13 @@ python = "3.12.*"
 
 [feature.language-id.pypi-dependencies]
 msgspec = ">=0.23.0"
-spacy = ">=3.8.21"
 lingua-language-detector = { version = ">=2.2.0,<3.0.0", env-markers = "sys_platform != 'win32'" }
 
 [feature.mutation.pypi-dependencies]
 pytest = ">=8,<9"
 mutatest = ">=3.1.0"
+pydantic = ">=2.14.4"
+pyarrow = ">=16.0.0"
+hypothesis = ">=6.170"
 # mutatest imports setuptools.find_packages on startup.
 setuptools = ">=84.1.0"

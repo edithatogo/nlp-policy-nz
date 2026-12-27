@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
@@ -73,11 +72,13 @@ def test_mutation_command_uses_pinned_compatibility_launcher(
         return PassedProcess()
 
     monkeypatch.setattr("scripts.archive_assurance.subprocess.run", fake_run)
+    monkeypatch.setenv("PYTEST_ADDOPTS", "tests/")
     root = Path(__file__).resolve().parents[1]
     check_mutation(root)
     assert captured[:6] == ["pixi", "run", "--locked", "-e", "mutation", "python"]
     assert Path(captured[6]) == root / "scripts" / "run_mutatest_compat.py"
     assert captured[captured.index("--testcmds") + 1] == (
-        f'"{sys.executable}" -m pytest -p no:tach tests/test_archive_schema.py tests/test_archive_assurance.py -q'
+        '"python" -m pytest -p no:tach tests/test_archive_schema.py tests/test_archive_assurance.py -q'
     )
     assert environment["PYTHONPATH"] == str(root / "src")
+    assert "PYTEST_ADDOPTS" not in environment
