@@ -125,11 +125,25 @@ def test_track42_workflows_wire_comparison_and_baseline_update() -> None:
     assert "--baseline artifacts/baselines/pytest-benchmark.json" in benchmark_workflow
     assert "benchmark-regression.html" in benchmark_workflow
     assert "Determine benchmark scope" in benchmark_workflow
+    assert "benchmark(-update)?[.]yml" in benchmark_workflow
     assert "steps.scope.outputs.relevant == 'true'" in benchmark_workflow
     assert "fetch-depth: 0" in benchmark_workflow
     assert "branches: [master]" in update_workflow
     assert "artifacts/baselines/pytest-benchmark.json" in update_workflow
-    assert "git-auto-commit-action" in update_workflow
+    for workflow in (benchmark_workflow, update_workflow):
+        assert "--benchmark-min-rounds=20" in workflow
+    assert "contents: read" in update_workflow
+    assert "contents: write" not in update_workflow
+    assert "persist-credentials: false" in update_workflow
+    assert "git-auto-commit-action" not in update_workflow
+    assert "git push" not in update_workflow
+    assert (
+        "git diff --binary --full-index -- artifacts/baselines/pytest-benchmark.json"
+        in update_workflow
+    )
+    assert "actions/upload-artifact@" in update_workflow
+    assert "artifacts/baselines/benchmark-baseline.patch" in update_workflow
+    assert "if-no-files-found: error" in update_workflow
 
 
 def test_track42_pyproject_exposes_regression_config() -> None:
