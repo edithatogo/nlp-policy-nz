@@ -83,7 +83,7 @@ unstructured = [
     "unstructured>=0.15.14",
 ]
 vllm = [
-    "vllm>=0.36.0",
+    "vllm>=0.32.0",
 ]
 faiss = ["faiss-cpu>=1.16.1"]
 qdrant = ["qdrant-client>=1.21.0"]
