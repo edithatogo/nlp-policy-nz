@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   update-baseline:
@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Set up Pixi
         uses: prefix-dev/setup-pixi@v0
@@ -31,22 +31,16 @@ jobs:
           mkdir -p .tmp/benchmarks artifacts/baselines
           CI=true pixi run --frozen -e py312 pytest tests/benchmarks -q --benchmark-only --benchmark-disable-gc --benchmark-min-rounds=20 --benchmark-sort=mean --benchmark-json=.tmp/benchmarks/pytest-benchmark.json
 
-      - name: Update committed benchmark baseline
+      - name: Prepare a baseline patch for review
         run: |
           cp .tmp/benchmarks/pytest-benchmark.json artifacts/baselines/pytest-benchmark.json
-
-      - name: Commit benchmark baseline when changed
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          commit_message: "chore(benchmarks): Update performance baselines"
-          file_pattern: artifacts/baselines/pytest-benchmark.json
+          git diff --binary --full-index -- artifacts/baselines/pytest-benchmark.json > artifacts/baselines/benchmark-baseline.patch
 
       - name: Upload benchmark baseline evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
         with:
           name: benchmark-baseline-update
           path: |
-            .tmp/benchmarks/pytest-benchmark.json
             artifacts/baselines/pytest-benchmark.json
-          if-no-files-found: warn
+            artifacts/baselines/benchmark-baseline.patch
+          if-no-files-found: error

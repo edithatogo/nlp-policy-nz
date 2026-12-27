@@ -28,8 +28,8 @@ jobs:
         shell: bash
         run: |
           base_sha='${{ github.event.pull_request.base.sha }}'
-          changed_files="$(git diff --name-only "$base_sha" '${{ github.sha }}' | grep -Ev '^src/nlp_policy_nz/quality/monitoring\\.py$' || true)"
-          if printf '%s\\n' "$changed_files" | grep -Eq '^(src/|tests/benchmarks/|scripts/compare_benchmarks\\.py$|config/benchmark_thresholds\\.json$|pixi\\.lock$|pixi\\.toml$|pyproject\\.toml$)'; then
+          changed_files="$(git diff --name-only "$base_sha" '${{ github.sha }}' | grep -Ev '^src/nlp_policy_nz/quality/monitoring\.py$' || true)"
+          if printf '%s\n' "$changed_files" | grep -Eq '^([.]github/workflows/benchmark(-update)?[.]yml$|src/|tests/benchmarks/|scripts/compare_benchmarks\.py$|config/benchmark_thresholds\.json$|pixi\.lock$|pixi\.toml$|pyproject\.toml$)'; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
           else
             echo "relevant=false" >> "$GITHUB_OUTPUT"
@@ -45,7 +45,7 @@ jobs:
         if: steps.scope.outputs.relevant == 'true'
         run: |
           mkdir -p .tmp/benchmarks
-          CI=true pixi run --frozen -e py312 pytest tests/benchmarks -q --benchmark-only --benchmark-disable-gc --benchmark-sort=mean --benchmark-json=.tmp/benchmarks/pytest-benchmark.json
+          CI=true pixi run --frozen -e py312 pytest tests/benchmarks -q --benchmark-only --benchmark-disable-gc --benchmark-min-rounds=20 --benchmark-sort=mean --benchmark-json=.tmp/benchmarks/pytest-benchmark.json
 
       - name: Compare benchmark results against baseline
         if: steps.scope.outputs.relevant == 'true'

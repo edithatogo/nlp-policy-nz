@@ -10,7 +10,7 @@ fails pull requests when a benchmark slows down beyond its configured threshold.
 - `config/benchmark_thresholds.json`: default and per-test slowdown thresholds.
 - `scripts/compare_benchmarks.py`: comparison CLI used by CI and local checks.
 - `.github/workflows/benchmark.yml`: pull request benchmark gate.
-- `.github/workflows/benchmark-update.yml`: master-branch baseline refresh.
+- `.github/workflows/benchmark-update.yml`: candidate baseline for review.
 
 ## Local usage
 
@@ -20,6 +20,7 @@ Run the benchmark harness:
 pixi run pytest tests/benchmarks -q \
   --benchmark-only \
   --benchmark-disable-gc \
+  --benchmark-min-rounds=20 \
   --benchmark-sort=mean \
   --benchmark-json=.tmp/benchmarks/pytest-benchmark.json
 ```
@@ -49,9 +50,23 @@ Pull requests to `master` run `.github/workflows/benchmark.yml`. The workflow:
 - fails on configured regressions; and
 - uploads raw benchmark JSON plus JSON and HTML comparison reports.
 
-Pushes to `master` run `.github/workflows/benchmark-update.yml`. The workflow
-refreshes `artifacts/baselines/pytest-benchmark.json` from the latest benchmark
-run and commits the file only when the generated baseline changes.
+Both workflows collect at least 20 rounds. On a push to `master`, the read-only
+`benchmark-update.yml` workflow uploads the candidate JSON and a patch in
+`benchmark-baseline-update`. The committed baseline stays in effect until a
+reviewer accepts a change through a pull request.
+
+To review a candidate, compare the downloaded JSON against the current baseline
+using the command above. Check the runner and case list, and investigate any
+slowdown before adopting new timings. On a clean branch at the measured commit,
+apply the downloaded patch and inspect the result.
+
+```bash
+git apply --check benchmark-baseline.patch
+git apply benchmark-baseline.patch
+git diff -- artifacts/baselines/pytest-benchmark.json
+```
+
+Include the workflow run and the reason for the change in the pull request.
 
 ## Threshold policy
 
