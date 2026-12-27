@@ -10,6 +10,9 @@ on:
   schedule:
     - cron: "20 * * * *"
 
+permissions:
+  contents: read
+
 jobs:
   advance:
     runs-on: ubuntu-latest
