@@ -7,7 +7,8 @@ Python fallback.
 ## Supported runtime modes
 
 - Offline generation through the vLLM `LLM` API on a local machine with the
-  optional `vllm` extra installed.
+  optional `vllm` extra installed. Its [declared compatibility lane](python-runtime-matrix.md#separate-tool-environments)
+  is Linux Python 3.11 in a separate environment from the API and ML extras.
 - OpenAI-compatible endpoint mode against a local vLLM server.
 - Deterministic fixture-backed tests in CI, including a fake completion server.
 

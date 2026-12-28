@@ -18,11 +18,14 @@ jobs:
         with:
           cache: false
           run-install: false
+      - name: Check Pixi lock consistency
+        run: pixi lock --check --offline --no-install
       - name: Install environment
         run: CI=true pixi install -e py312 --frozen --skip-with-deps scalene
       - name: Check isolated language detection and archive test environments
         run: |
           PYTHONPATH=src pixi run --frozen -e language-id python -c "from nlp_policy_nz.guard import LanguageIdentifier; LanguageIdentifier()"
+          pixi run --locked -e mutation python scripts/run_mutatest_compat.py --help
           pixi run --frozen -e mutation python -m pytest tests/test_archive_assurance.py tests/test_archive_schema.py -q
       - name: Bandit SAST and dependency audit (OpenGrep runs separately)
         run: |
@@ -36,7 +39,7 @@ jobs:
       - name: SBOM
         run: pixi run --as-is -e py312 python -c "import sys; from pathlib import Path; sys.path.insert(0, 'src'); from nlp_policy_nz.security import generate_cyclonedx_sbom; generate_cyclonedx_sbom(Path('.tmp/sbom/nlp-policy-nz.cdx.json'))"
       - name: Smoke and quality checks
-        run: CI=true pixi run --as-is -e py312 test -- tests/smoke tests/test_smoke.py -q
+        run: CI=true pixi run --as-is -e py312 test -- tests/smoke tests/test_smoke.py tests/test_runtime_matrix.py -q
 
   windows:
     name: fast (windows-latest, 3.12 smoke)
@@ -47,9 +50,11 @@ jobs:
         with:
           cache: false
           run-install: false
+      - name: Check Pixi lock consistency
+        run: pixi lock --check --offline --no-install
       - name: Install environment
         shell: bash
         run: CI=true pixi install -e py312 --frozen --skip-with-deps scalene
       - name: Smoke tests
         shell: bash
-        run: CI=true pixi run --as-is -e py312 test -- tests/smoke tests/test_smoke.py -q
+        run: CI=true pixi run --as-is -e py312 test -- tests/smoke tests/test_smoke.py tests/test_runtime_matrix.py -q

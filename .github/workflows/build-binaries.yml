@@ -34,7 +34,7 @@ jobs:
         run: |
           python -m PyInstaller --onefile --name nlp-policy-nz --distpath dist/binaries src/nlp_policy_nz/cli/main.py
       - name: Upload binary artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: nlp-policy-nz-${{ matrix.os }}
           path: dist/binaries/*

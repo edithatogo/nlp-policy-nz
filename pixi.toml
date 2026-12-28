@@ -13,68 +13,66 @@ macos = "14.0"
 [dependencies]
 python = ">=3.11.18,<3.15"
 pip = "*"
-rust = ">=1.98.1"
-vale = ">=3.24.0"
-nodejs = ">=20.20.2"
+rust = ">=1.100.1"
+vale = ">=3.32.0"
+nodejs = ">=26.15.1"
 git = "*"
 
 [pypi-dependencies]
-polars = ">=1.44.2"
+polars = ">=2.2.0"
 pyarrow = ">=16.1.0"
 spacy = { version = ">=3.8.21", env-markers = "python_version < '3.14'" }
-en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl", env-markers = "python_version < '3.14'" }
-transformers = ">=5.18.0"
-torch = { version = ">=2.14.1", env-markers = "python_version < '3.14'" }
-bitsandbytes = { version = ">=0.50.2", env-markers = "python_version < '3.14'" }
-msgspec = ">=0.22.0"
-pydantic = ">=2.13.5"
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85", env-markers = "python_version < '3.14'" }
+transformers = ">=5.27.1"
+torch = { version = ">=2.16.0", env-markers = "python_version < '3.14'" }
+bitsandbytes = { version = ">=0.51.0", env-markers = "python_version < '3.14'" }
+msgspec = ">=0.23.0"
+pydantic = ">=2.14.4"
 # Semgrep 1.189.0 requires jsonschema ~=4.25.1.
-jsonschema = ">=4.25.1,<4.26"
-orjson = ">=3.12.0"
+jsonschema = ">=4.26.0,<4.27"
+orjson = ">=3.13.0"
 beautifulsoup4 = ">=4.15.0"
 types-beautifulsoup4 = ">=4.12.0.20250516"
-narwhals = ">=1.48.1"
-lancedb = ">=0.39.0"
+narwhals = ">=2.31.0"
+lancedb = ">=0.42.1"
 # NetworkX 3.7 requires Python >=3.12; keep Python 3.11 compatible.
 networkx = ">=3.6.1"
-ruff = ">=0.16.10"
-tach = ">=0.35.2"
-import-linter = ">=2.15"
-complexipy = ">=0.5.0"
-pytest = ">=8.4.2"
-hypothesis = ">=6.168.4"
-mutatest = ">=3.1.0"
-pre-commit = ">=3.8.0"
-maturin = ">=1.15.0"
+ruff = ">=0.17.8"
+tach = ">=0.35.3"
+import-linter = ">=2.18"
+complexipy = ">=9.0.0"
+pytest = ">=9.2.0"
+hypothesis = ">=6.177.1"
+pre-commit = ">=4.7.0"
+maturin = ">=1.16.0"
 requests = ">=2.34.2"
-xmlschema = ">=3.4.5"
+xmlschema = ">=4.3.2"
 defusedxml = ">=0.7.1"
-pypdf = ">=6.0.0"
-PyYAML = ">=6.0.3"
-gradio = ">=4.44.1"
-plotly = ">=5.24.1"
+pypdf = ">=7.4.2"
+PyYAML = ">=6.0.5"
+gradio = ">=6.34.0"
+plotly = ">=7.3.0"
 rdflib = ">=7.6.0"
-fastapi = ">=0.142.2"
-uvicorn = ">=0.54.0"
-opentelemetry-api = ">=1.45.3"
-opentelemetry-sdk = ">=1.45.0"
-opentelemetry-exporter-otlp = ">=1.45.0"
-lingua-language-detector = ">=1.4.2,<3.0.0"
-accelerate = ">=0.34.2"
-peft = ">=0.21.2"
-trl = ">=0.29.1"
-wandb = ">=0.30.0"
+fastapi = ">=0.168.4"
+uvicorn = ">=0.58.0"
+opentelemetry-api = ">=1.46.2"
+opentelemetry-sdk = ">=1.46.2"
+opentelemetry-exporter-otlp = ">=1.46.2"
+accelerate = { version = ">=1.16.0", env-markers = "python_version < '3.14'" }
+peft = { version = ">=0.22.0", env-markers = "python_version < '3.14'" }
+trl = { version = ">=1.20.0", env-markers = "python_version < '3.14'" }
+wandb = ">=0.32.0"
 memray = { version = ">=1.20.0", env-markers = "sys_platform != 'win32'" }
-pytest-benchmark = ">=4.0.0"
-pytest-cov = ">=5.0.0"
+pytest-benchmark = ">=5.3.1"
+pytest-cov = ">=7.1.0"
 basedpyright = ">=1.40.2"
-tqdm = ">=4.70.1"
+tqdm = ">=4.70.2"
 pip-audit = ">=2.10.1"
-cyclonedx-bom = ">=1.5.3"
+cyclonedx-bom = ">=9.0.2"
 cvss = ">=3.6"
 bandit = ">=1.9.4"
 detect-secrets = ">=1.5.0"
-GitPython = ">=3.1.59"
+GitPython = ">=3.2.1"
 
 [feature.py311.dependencies]
 python = "3.11.*"
@@ -84,6 +82,13 @@ python = "3.12.*"
 
 [feature.py312.pypi-dependencies]
 networkx = ">=3.7"
+
+# Build the project wheel from the checked-out source in the image's locked interpreter.
+[feature.container.pypi-dependencies]
+hatchling = ">=1.33.0"
+loguru = ">=0.8.0"
+lingua-language-detector = { version = ">=2.2.0,<3.0.0", env-markers = "sys_platform != 'win32'" }
+huggingface_hub = ">=2.8.0"
 
 [feature.py313.dependencies]
 python = "3.13.*"
@@ -104,17 +109,16 @@ runtime-profile = "python -c \"import platform; print(f'CPU runtime: {platform.p
 gpu-check = "python -c \"import torch; raise SystemExit('CUDA is unavailable in this GPU environment') if not torch.cuda.is_available() else print(torch.cuda.get_device_name(0))\""
 
 [feature.profiling.pypi-dependencies]
-scalene = ">=1.5.55"
+scalene = ">=2.4.0"
 
 [feature.unstructured.pypi-dependencies]
-unstructured = ">=0.15.14"
+unstructured = ">=0.27.40"
 
 [feature.profiling.tasks]
 profile-scalene = "scalene --reduced-profile --html --outfile docs/profiling.html src/nlp_policy_nz/cli/main.py process --help"
 
 [feature.security.pypi-dependencies]
-semgrep = ">=1.189.0"
-
+semgrep = { version = ">=1.190.0", env-markers = "sys_platform != 'win32'" }
 [environments]
 language-id = { features = ["legacy312", "language-id"], no-default-feature = true, solve-group = "language-id" }
 mutation = { features = ["legacy312", "mutation"], no-default-feature = true, solve-group = "mutation" }
@@ -123,11 +127,11 @@ production = ["py312", "cpu"]
 cpu = ["py312", "cpu"]
 gpu = ["py312", "gpu"]
 py311 = ["py311", "cpu"]
-py312 = ["py312", "cpu"]
+py312 = ["py312", "cpu", "container"]
 py313-experimental = ["py313", "cpu"]
 py314-experimental = ["py314", "cpu"]
 profiling = ["py312", "profiling"]
-security = ["py312", "security"]
+security = { features = ["legacy312", "security"], no-default-feature = true, solve-group = "security" }
 unstructured = ["py312", "unstructured"]
 
 [tasks]
@@ -141,7 +145,7 @@ check-boundaries = "tach check"
 test = "pytest"
 coverage = "pytest -p no:tach --ignore=tests/benchmarks --cov=src --cov-report=html --cov-report=xml"
 coverage-ci = "pytest tests/smoke tests/test_quality_infrastructure.py tests/test_track23_evidence.py tests/test_smoke.py tests/test_akn_v3.py --cov=src --cov-report=xml --cov-report=html --cov-fail-under=0"
-mutation = "mutatest --src src/nlp_policy_nz/ --tests tests/"
+mutation = 'pixi run --frozen -e mutation mutatest --src src/nlp_policy_nz/ --testcmds "pixi run --frozen -e py312 python -m pytest tests/"'
 archive-assurance = "python scripts/archive_assurance.py"
 profile = "pixi run -e profiling profile-scalene"
 memray = "python scripts/memray_trace.py --help"
@@ -150,7 +154,7 @@ qlora-spec = "python -m nlp_policy_nz.training.run_qlora --help"
 track20-runtime = "python -c \"import sys; sys.path.insert(0, 'src'); from nlp_policy_nz.training.runtime import main; raise SystemExit(main())\""
 track20-smoke = "python -c \"import sys; sys.path.insert(0, 'src'); from nlp_policy_nz.training.smoke import main; raise SystemExit(main())\""
 typecheck = "basedpyright src"
-typecheck-ci = "basedpyright --version && python -m py_compile src/nlp_policy_nz/__init__.py src/nlp_policy_nz/cli/main.py src/nlp_policy_nz/guard/__init__.py"
+typecheck-ci = "basedpyright src/nlp_policy_nz/__init__.py src/nlp_policy_nz/cli/main.py src/nlp_policy_nz/guard/__init__.py"
 check = { depends-on = ["lint", "format", "check-complexity", "check-boundaries", "test"] }
 
 [feature.legacy312.dependencies]
@@ -166,3 +170,5 @@ mutatest = ">=3.1.0"
 pydantic = ">=2.14.4"
 pyarrow = ">=16.0.0"
 hypothesis = ">=6.170"
+# mutatest imports setuptools.find_packages on startup.
+setuptools = ">=84.1.0"

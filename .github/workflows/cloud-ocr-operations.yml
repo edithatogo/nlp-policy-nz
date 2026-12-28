@@ -91,7 +91,7 @@ jobs:
       - run: >-
           uv run python scripts/cloud_ocr_orchestrator.py sbom
           --output .tmp/cloud-ocr/sbom.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: cloud-ocr-plan-${{ github.run_id }}
           path: .tmp/cloud-ocr
@@ -115,7 +115,7 @@ jobs:
       - run: >-
           uv run python scripts/cloud_ocr_orchestrator.py plan
           --input .tmp/cloud-ocr/plan.json --output .tmp/cloud-ocr/dispatch.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: cloud-ocr-dispatch-${{ github.run_id }}
           path: .tmp/cloud-ocr/dispatch.json
@@ -149,7 +149,7 @@ jobs:
             --output-dir /work/worker
           cp .tmp/cloud-ocr/worker/worker-results.json .tmp/cloud-ocr/worker-results.json
           test -s .tmp/cloud-ocr/worker-results.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: cloud-ocr-worker-results-${{ github.run_id }}
           path: .tmp/cloud-ocr/worker-results.json
@@ -178,7 +178,7 @@ jobs:
           uv run python scripts/cloud_ocr_orchestrator.py collect
           --input .tmp/cloud-ocr/dispatch.json --results .tmp/cloud-ocr/worker-results.json
           --output .tmp/cloud-ocr/collected.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: cloud-ocr-collected-${{ github.run_id }}
           path: .tmp/cloud-ocr/collected.json
@@ -204,7 +204,7 @@ jobs:
       - run: >-
           uv run python scripts/cloud_ocr_orchestrator.py quarantine
           --input .tmp/cloud-ocr/reconciled.json --output .tmp/cloud-ocr/quarantine.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: cloud-ocr-reconciled-${{ github.run_id }}
           path: .tmp/cloud-ocr
@@ -231,7 +231,7 @@ jobs:
       - run: >-
           uv run python scripts/cloud_ocr_orchestrator.py publish
           --input .tmp/cloud-ocr/quarantine.json --output .tmp/cloud-ocr/run-report.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: cloud-ocr-run-report-${{ github.run_id }}
           path: .tmp/cloud-ocr/run-report.json
@@ -257,7 +257,7 @@ jobs:
           uv run python scripts/cloud_ocr_orchestrator.py pilot
           --input .tmp/cloud-ocr/quarantine.json
           --output .tmp/cloud-ocr/pilot-gate.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: cloud-ocr-pilot-gate-${{ github.run_id }}
           path: .tmp/cloud-ocr/pilot-gate.json

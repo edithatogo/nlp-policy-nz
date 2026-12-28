@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from importlib import import_module
 from importlib.util import find_spec
 
 TRACK_ID = "track99_haystack_governance_orchestration_20260728"
@@ -35,12 +36,14 @@ def haystack_available() -> bool:
 
 def assert_haystack_not_default_runtime() -> None:
     """Assert that importing nlp_policy_nz does not eagerly load haystack modules."""
-    import nlp_policy_nz  # noqa: F401, PLC0415
+    import_module("nlp_policy_nz")
 
     loaded = [
         name
         for name in sys.modules
-        if any(name == prefix or name.startswith(f"{prefix}.") for prefix in _HAYSTACK_MODULE_PREFIXES)
+        if any(
+            name == prefix or name.startswith(f"{prefix}.") for prefix in _HAYSTACK_MODULE_PREFIXES
+        )
     ]
     if loaded:
         msg = f"haystack modules loaded on default import path: {loaded}"

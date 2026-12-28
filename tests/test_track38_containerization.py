@@ -71,10 +71,59 @@ def test_track38_docker_artifacts_are_structured() -> None:
     )
     assert base_image_match is not None
     assert tuple(int(part) for part in base_image_match.groups()) >= (3, 13)
-    assert "pixi install --locked" in dockerfile
-    assert "HEALTHCHECK" in dockerfile
-    assert "USER 10001" in dockerfile
-    assert "appuser" in dockerfile
+    builder, runtime = dockerfile.rsplit("\nFROM ", 1)
+    steps = [line.strip() for line in builder.splitlines() if not line.lstrip().startswith("#")]
+    builder = "\n".join(steps)
+    assert "ARG TARGETARCH" in steps
+    assert any(
+        line.startswith("COPY pyproject.toml uv.lock pixi.toml pixi.lock ") for line in steps
+    )
+    assert 'case "$TARGETARCH" in' in builder
+    dispatch = builder.split('case "$TARGETARCH" in', 1)[1].split("esac", 1)[0]
+    arms = dict(re.findall(r"(arm64|amd64)\)(.*?);;", dispatch, flags=re.DOTALL))
+    assert set(arms) == {"arm64", "amd64"}
+    assert "*) exit 1" in dispatch
+    arm = arms["arm64"]
+    assert "uv sync --locked --managed-python --python 3.12.16 --no-build" in arm
+    assert "--group container-build --extra api --extra ml" in arm
+    assert re.search(r"uv==[0-9.]+ --hash=sha256:[0-9a-f]{64}", arm)
+    assert "--require-hashes" in arm
+    assert "UV_PYTHON_INSTALL_DIR=/opt/pixi/pythons" in arm
+    assert "uv pip install --python /app/.venv/bin/python" in arm
+    pixi = tomllib.loads((ROOT / "pixi.toml").read_text(encoding="utf-8"))
+    model = pixi["pypi-dependencies"]["en-core-web-sm"]["url"]
+    assert "#sha256=" in model
+    assert model in arm
+    amd = arms["amd64"]
+    assert "pixi install --locked -e py312 --skip-with-deps scalene" in amd
+    assert "--skip wandb --skip gradio" in amd
+    install = (
+        'RUN --network=none /usr/local/bin/python -m pip --python "$(command -v python)" '
+        "install --no-index --no-deps --no-build-isolation --no-cache-dir ."
+    )
+    assert install in steps
+    assert builder.index("pixi install") < builder.index(install)
+    assert builder.index("uv sync") < builder.index(install)
+    path = "PATH=/app/.venv/bin:/app/.pixi/envs/py312/bin:/opt/pixi/bin:"
+    assert path in builder
+    assert path in runtime
+    assert "COPY --from=builder /opt/pixi /opt/pixi" in runtime
+    assert "COPY --from=builder --exclude=" in runtime
+    assert any(line.endswith(" /app /app") for line in runtime.splitlines())
+    assert "PYTHONPATH=" not in runtime
+    assert "appuser" in runtime
+    assert "USER 10001" in runtime.splitlines()
+    assert "HEALTHCHECK" in runtime
+    assert any(
+        line.startswith("RUN --network=none python -I ")
+        for line in runtime.split("USER 10001", 1)[1].splitlines()
+    )
+    assert "import sys, spacy, en_core_web_sm, narwhals, nlp_policy_nz" in runtime
+    assert "sys.version_info[:2] == (3, 12)" in runtime
+    assert "nlp-policy-nz --help >/dev/null" in runtime
+    assert runtime.rstrip().endswith('CMD ["nlp-policy-nz", "--help"]')
+    assert "pixi run" not in ci_workflow
+    assert ci_workflow.count("python -m pytest ") == 2
     assert "lancedb_data" in compose
     assert "qdrant" in compose
     assert "pre-commit" in json.dumps(devcontainer)

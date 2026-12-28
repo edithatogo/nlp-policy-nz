@@ -42,7 +42,14 @@ current mean runtime exceeds the baseline mean by more than its threshold.
 
 ## CI behavior
 
-Pull requests to `master` run `.github/workflows/benchmark.yml`. The workflow:
+On pull requests to `master`, `.github/workflows/benchmark.yml` checks both
+sides of renamed files. Changes to either benchmark workflow, benchmark tests,
+the comparison script, thresholds, project dependencies or source files run
+the comparison. The existing monitoring module exclusion still applies. A
+failed comparison of Git revisions stops the job. A manual dispatch always
+runs the comparison.
+
+The benchmark job performs the following checks.
 
 - runs the existing benchmark harness;
 - compares `.tmp/benchmarks/pytest-benchmark.json` with

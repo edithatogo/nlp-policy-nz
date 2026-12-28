@@ -50,13 +50,6 @@
       "labels": ["dependencies", "python", "automated", "auto-merge"]
     },
     {
-      "description": "Review interpreter changes against the supported Python matrix before promotion.",
-      "matchManagers": ["pixi"],
-      "matchPackageNames": ["python"],
-      "groupName": "Python runtime matrix",
-      "automerge": false
-    },
-    {
       "description": "Pixi bootstrap tools intentionally use wildcard constraints.",
       "matchManagers": ["pixi"],
       "matchPackageNames": ["pip", "git"],
@@ -69,6 +62,30 @@
       "automergeType": "branch",
       "commitMessagePrefix": "chore(deps):",
       "labels": ["dependencies", "pre-commit", "automated", "auto-merge"]
+    },
+    {
+      "description": "Keep interpreter and NetworkX compatibility changes together for matrix review.",
+      "matchManagers": [
+        "pixi",
+        "pep621"
+      ],
+      "matchFileNames": [
+        "/^pixi\\.toml$/",
+        "/^pyproject\\.toml$/"
+      ],
+      "matchPackageNames": [
+        "python",
+        "networkx"
+      ],
+      "groupName": "Python runtime compatibility",
+      "groupSlug": "python-runtime-compatibility",
+      "automerge": false,
+      "automergeType": "pr",
+      "labels": [
+        "dependencies",
+        "python",
+        "requires-review"
+      ]
     }
   ],
   "pep621": {
@@ -86,7 +103,7 @@
   "separateMajorMinor": true,
   "separateMultipleMajor": false,
   "separateMinorPatch": true,
-  "dependencyDashboard": false,
+  "dependencyDashboard": { "enabled": false },
   "suppressNotifications": ["prEditedNotification"],
   "rebaseWhen": "behind-base-branch",
   "platformAutomerge": true,

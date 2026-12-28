@@ -4,7 +4,12 @@ This repository uses deterministic repo-side automation to support agentic workf
 
 ## Workflows
 
-- `agent-review.yml` runs quality gates and renders a structured PR review summary.
+- `agent-review.yml` runs the existing `lint-ci` Ruff targets, `typecheck` over `src`,
+  and smoke and Track 43 tests in the frozen `py312` environment. The required
+  `review` job reports each step's actual outcome in the Actions job summary.
+  Failed or missing results block approval. Each check still runs if a sibling
+  fails. A setup failure stops the job before reporting. The job uses read-only
+  access, posts no PR approval and calls no model or paid review service.
 - `auto-fix-ci.yml` attempts lint and formatting fixes, then commits them when the PR branch is writable.
 - `conductor-advance.yml` advances completed Conductor tracks when their plans are fully marked done.
 - `self-healing-ci.yml` reacts to failed CI runs and replays the auto-fix path before opening a repair PR.

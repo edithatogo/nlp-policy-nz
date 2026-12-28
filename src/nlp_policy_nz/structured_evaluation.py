@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
-def evaluate_candidate(
-    candidate: Mapping[str, Any], expected: Mapping[str, Any]
-) -> dict[str, Any]:
+def evaluate_candidate(candidate: Mapping[str, Any], expected: Mapping[str, Any]) -> dict[str, Any]:
     """Compare selected fields and return a non-promotional evaluation report."""
     fields = ("cleaned_tokens", "nz_act_citations", "te_reo_terms", "stance")
     comparisons: dict[str, bool] = {}

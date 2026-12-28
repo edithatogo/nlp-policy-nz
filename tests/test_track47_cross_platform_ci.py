@@ -6,6 +6,8 @@ import json
 import tomllib
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 TRACK47 = ROOT / "conductor" / "tracks" / "archive" / "track47_cross_platform_ci_20260626"
 
@@ -48,8 +50,12 @@ def test_track47_registry_and_plan_are_in_sync() -> None:
 def test_track47_ci_and_binary_workflows_are_matrixed() -> None:
     """The workflows should describe matrix testing and release binary publishing."""
     ci_workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    build_workflow = (ROOT / ".github" / "workflows" / "build-binaries.yml").read_text(encoding="utf-8")
-    requirements = (ROOT / "docs" / "install" / "system_requirements.md").read_text(encoding="utf-8")
+    build_workflow = (ROOT / ".github" / "workflows" / "build-binaries.yml").read_text(
+        encoding="utf-8"
+    )
+    requirements = (ROOT / "docs" / "install" / "system_requirements.md").read_text(
+        encoding="utf-8"
+    )
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
     assert "ubuntu-latest" in ci_workflow
@@ -58,9 +64,17 @@ def test_track47_ci_and_binary_workflows_are_matrixed() -> None:
     assert "3.11" in ci_workflow
     assert "3.12" in ci_workflow
     assert "ci-report" in ci_workflow
-    assert "actions/upload-artifact@v4" in ci_workflow
+    steps = yaml.safe_load(ci_workflow)["jobs"]["ci"]["steps"]
+    uploads = {
+        step["with"]["name"]: step["uses"]
+        for step in steps
+        if step.get("uses", "").startswith("actions/upload-artifact@")
+    }
+    assert uploads["ci-status-${{ matrix.os }}-py${{ matrix.python-version }}"] == (
+        "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+    )
     assert "pyinstaller" in build_workflow.lower()
     assert "softprops/action-gh-release" in build_workflow
     assert "Windows VC" in requirements
     assert "macOS 13" in requirements
-    assert pyproject["project"]["requires-python"] == ">=3.11"
+    assert pyproject["project"]["requires-python"] == ">=3.11.18"

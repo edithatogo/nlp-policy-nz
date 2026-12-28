@@ -17,7 +17,7 @@ def build_candidate_record(
     *,
     doc_id: str,
     corpus_source: str,
-    raw_text: str,
+    raw_text: object,
     extracted: Mapping[str, Any] | None = None,
 ) -> PipelineRecord:
     """Build a deterministic candidate record from supplied values.

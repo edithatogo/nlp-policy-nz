@@ -1,7 +1,14 @@
 """Tests for the offline Track 105 candidate adapter."""
 
+import pytest
+
 from nlp_policy_nz.storage import PipelineRecord
 from nlp_policy_nz.structured_candidates import build_candidate_record
+
+
+def test_candidate_rejects_non_text_input() -> None:
+    with pytest.raises(TypeError, match="raw_text must be a string"):
+        build_candidate_record(doc_id="fixture", corpus_source="offline", raw_text=None)
 
 
 def test_candidate_is_canonical_but_non_authoritative() -> None:

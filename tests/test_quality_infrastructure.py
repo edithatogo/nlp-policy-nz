@@ -6,6 +6,8 @@ import configparser
 import tomllib
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -57,7 +59,12 @@ def test_ci_quality_steps_are_wired() -> None:
     assert "format-ci" in workflow
     assert "typecheck-ci" in workflow
     assert "coverage-ci" in workflow
-    assert "codecov/codecov-action" in workflow
+    steps = yaml.safe_load(workflow)["jobs"]["ci"]["steps"]
+    (upload,) = [
+        step for step in steps if step.get("uses", "").startswith("codecov/codecov-action@")
+    ]
+    assert upload["with"]["files"] == "./coverage.xml"
+    assert upload["with"]["disable_search"] is True
     assert "workflow_dispatch" in workflow
     assert "Optional mutation tests" in workflow
 
@@ -71,8 +78,17 @@ def test_pixi_quality_tasks_exist() -> None:
 
     for task in ["lint", "format", "coverage", "mutation", "profile", "typecheck"]:
         assert task in tasks
-    for dependency in ["pytest-cov", "basedpyright", "mutatest"]:
+    assert tasks["typecheck"] == "basedpyright src"
+    assert tasks["typecheck-ci"].startswith("basedpyright src/")
+    for dependency in ["pytest-cov", "basedpyright"]:
         assert dependency in dependencies
+    assert "mutatest" not in dependencies
+    assert "mutatest" in pixi["feature"]["mutation"]["pypi-dependencies"]
+    assert pixi["environments"]["mutation"]["no-default-feature"] is True
+    assert tasks["mutation"].startswith("pixi run --frozen -e mutation mutatest ")
+    assert "--testcmds" in tasks["mutation"]
+    assert "pixi run --frozen -e py312 python -m pytest tests/" in tasks["mutation"]
+    assert "setuptools" in pixi["feature"]["mutation"]["pypi-dependencies"]
     assert "scalene" in profiling_dependencies
 
 
