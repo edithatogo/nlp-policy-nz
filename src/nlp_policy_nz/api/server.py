@@ -9,6 +9,7 @@ so the server starts up quickly.
 from __future__ import annotations
 
 import asyncio
+from dataclasses import asdict
 import json
 import time
 from collections import defaultdict, deque
@@ -525,7 +526,7 @@ async def _shutdown_event() -> None:
             "version": _version_manifest["version"],
             "config_hash": config_hash(
                 {
-                    "runtime": _settings.__dict__,
+                    "runtime": asdict(_settings),
                     "feature_flags": _feature_flags.__dict__,
                     "security": {
                         "auth_required": _security_settings.auth_required,
@@ -683,7 +684,7 @@ async def _startup_event() -> None:
         "version": _version_manifest["version"],
         "config_hash": config_hash(
             {
-                "runtime": _settings.__dict__,
+                "runtime": asdict(_settings),
                 "feature_flags": _feature_flags.__dict__,
                 "security": {
                     "auth_required": _security_settings.auth_required,
