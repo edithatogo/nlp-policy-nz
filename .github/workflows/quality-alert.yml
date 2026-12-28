@@ -25,7 +25,7 @@ jobs:
 
       - name: Evaluate latest quality report
         run: |
-          pixi run python -m nlp_policy_nz.cli.main quality alert \
+          PYTHONPATH=src pixi run python -m nlp_policy_nz.cli.main quality alert \
             --history-dir data/quality/runs \
             --threshold 0.75 \
             --create-issue
