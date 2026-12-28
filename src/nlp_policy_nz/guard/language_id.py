@@ -11,10 +11,12 @@ from __future__ import annotations
 import typing as ty
 
 import msgspec
+
 try:
     from lingua import Language, LanguageDetector, LanguageDetectorBuilder
 except ImportError:  # lingua lives in the isolated language-id pixi env (py312, non-win32)
-    Language = LanguageDetector = LanguageDetectorBuilder = None  # type: ignore[assignment,misc]
+    if not ty.TYPE_CHECKING:
+        Language = LanguageDetector = LanguageDetectorBuilder = None
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -72,7 +74,9 @@ class LanguageIdentifier:
     def __init__(self, min_confidence: float = LANGUAGE_MIIO_CONFIDENCE) -> None:
         """Initialize the instance."""
         if LanguageDetectorBuilder is None:
-            raise ImportError('lingua is not installed in this environment; use the language-id pixi environment (Python 3.12, non-Windows)')
+            raise ImportError(
+                "lingua is not installed in this environment; use the language-id pixi environment (Python 3.12, non-Windows)"
+            )
         self._min_confidence = min_confidence
         self._detector: LanguageDetector = (
             LanguageDetectorBuilder.from_languages(Language.ENGLISH, Language.MAORI)

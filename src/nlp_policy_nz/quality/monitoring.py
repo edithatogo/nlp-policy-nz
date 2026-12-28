@@ -8,12 +8,14 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from statistics import fmean
-from typing import Any, Final, Literal, cast
+from typing import TYPE_CHECKING, Any, Final, Literal, cast
 
 from bs4 import BeautifulSoup
 
-from nlp_policy_nz.storage import PipelineRecord
 from nlp_policy_nz.telemetry import set_span_attribute
+
+if TYPE_CHECKING:
+    from nlp_policy_nz.storage import PipelineRecord
 
 ValidationSeverity = Literal["info", "warning", "error"]
 
@@ -38,7 +40,7 @@ def _utc_now() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def _json_safe(value: Any) -> Any:
+def _json_safe(value: object) -> object:
     if isinstance(value, Path):
         return str(value)
     if isinstance(value, tuple):
@@ -78,6 +80,7 @@ class IngestionIssue:
     severity: ValidationSeverity = "error"
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialize the issue with its severity."""
         return {
             "code": self.code,
             "message": self.message,
@@ -97,6 +100,7 @@ class IngestionValidationResult:
     record_count: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
+        """Include the individual issues in the file validation result."""
         return {
             "path": self.path,
             "file_format": self.file_format,
@@ -121,6 +125,7 @@ class RecordQualityMetrics:
     quality_score: float
 
     def to_dict(self) -> dict[str, Any]:
+        """Return the metrics for one document."""
         return {
             "doc_id": self.doc_id,
             "corpus_source": self.corpus_source,
@@ -146,6 +151,7 @@ class DriftSignal:
     drifted: bool
 
     def to_dict(self) -> dict[str, Any]:
+        """Report the observed change and the threshold used."""
         return {
             "metric": self.metric,
             "baseline": self.baseline,
@@ -171,6 +177,7 @@ class QualityReport:
     alerts: tuple[str, ...]
 
     def to_dict(self) -> dict[str, Any]:
+        """Return the complete batch report with nested metrics."""
         return {
             "run_id": self.run_id,
             "timestamp": self.timestamp,
@@ -285,7 +292,9 @@ def validate_ingestion_input(path: str | Path) -> IngestionValidationResult:
     )
 
 
-def validate_ingestion_inputs(paths: list[Path] | tuple[Path, ...]) -> tuple[IngestionValidationResult, ...]:
+def validate_ingestion_inputs(
+    paths: list[Path] | tuple[Path, ...],
+) -> tuple[IngestionValidationResult, ...]:
     """Validate a batch of ingestion inputs."""
     return tuple(validate_ingestion_input(path) for path in paths)
 
@@ -303,8 +312,12 @@ def record_quality_metrics(record: PipelineRecord) -> RecordQualityMetrics:
         record.nz_act_citations,
         record.te_reo_terms,
     )
-    completeness = sum(1 for field in completeness_fields if _is_present(field)) / len(completeness_fields)
-    parse_success = 1.0 if _is_present(record.raw_text) and _is_present(record.cleaned_tokens) else 0.0
+    completeness = sum(1 for field in completeness_fields if _is_present(field)) / len(
+        completeness_fields
+    )
+    parse_success = (
+        1.0 if _is_present(record.raw_text) and _is_present(record.cleaned_tokens) else 0.0
+    )
     entity_density = resolved_entities / max(token_count, 1)
     macron_integrity = _macron_ratio(te_reo_terms)
     quality_score = round(
@@ -344,7 +357,11 @@ def _numeric_drift(
 ) -> DriftSignal:
     delta = current - baseline
     relative_change = None if baseline == 0 else delta / baseline
-    drifted = abs(relative_change) >= threshold if relative_change is not None else abs(delta) >= threshold
+    drifted = (
+        abs(relative_change) >= threshold
+        if relative_change is not None
+        else abs(delta) >= threshold
+    )
     return DriftSignal(
         metric=metric,
         baseline=round(baseline, 4),
@@ -387,6 +404,8 @@ def build_quality_report(
     macron_integrity = [item.macron_integrity for item in record_metrics]
     source_counts = Counter(record.corpus_source for record in records)
     validation_failed = sum(1 for item in validation if not item.valid)
+    mean_quality = fmean(quality_scores)
+    quality_score = round(mean_quality, 4)
 
     summary = {
         "record_count": len(records),
@@ -398,9 +417,9 @@ def build_quality_report(
         "parse_success_rate": round(fmean(parse_success), 4),
         "average_entity_density": round(fmean(entity_density), 4),
         "average_macron_integrity": round(fmean(macron_integrity), 4),
-        "quality_score": round(fmean(quality_scores), 4),
+        "quality_score": quality_score,
         "source_distribution": dict(sorted(source_counts.items())),
-        "quality_gate_pass": validation_failed == 0 and fmean(quality_scores) >= 0.75,
+        "quality_gate_pass": validation_failed == 0 and mean_quality >= 0.75,
     }
 
     drift: list[DriftSignal] = []
@@ -434,7 +453,7 @@ def build_quality_report(
         message
         for message in (
             "validation_failed" if validation_failed else "",
-            "quality_score_below_threshold" if summary["quality_score"] < 0.75 else "",
+            "quality_score_below_threshold" if quality_score < 0.75 else "",
             "data_drift_detected" if any(signal.drifted for signal in drift) else "",
         )
         if message
@@ -524,7 +543,10 @@ def persist_quality_report(
     if history_dir is not None:
         history_path = Path(history_dir).resolve()
         history_path.mkdir(parents=True, exist_ok=True)
-        history_file = history_path / f"{report.timestamp.replace(':', '').replace('-', '')}_{report.run_id}.json"
+        history_file = (
+            history_path
+            / f"{report.timestamp.replace(':', '').replace('-', '')}_{report.run_id}.json"
+        )
         history_file.write_text(report_to_json(report), encoding="utf-8")
     return output_path
 
@@ -562,7 +584,7 @@ def render_dashboard_html(reports: list[QualityReport]) -> str:
     latest = rows[-1] if rows else None
     trend_items = []
     for row in rows:
-        width = max(4, min(100, int(round(float(row["quality_score"]) * 100))))
+        width = max(4, min(100, round(float(row["quality_score"]) * 100)))
         trend_items.append(
             "<li>"
             f"<span>{row['timestamp']}</span>"
@@ -620,9 +642,7 @@ def render_dashboard_html(reports: list[QualityReport]) -> str:
         "</div>"
         f"{latest_block}"
         "</section>"
-        '<section class="card"><h2>Trend</h2><ul>'
-        + "".join(trend_items)
-        + "</ul></section>"
+        '<section class="card"><h2>Trend</h2><ul>' + "".join(trend_items) + "</ul></section>"
         '<section class="card"><h2>Run History</h2><table><thead><tr><th>Timestamp</th><th>Run</th><th>Records</th><th>Score</th><th>Status</th><th>Alerts</th></tr></thead><tbody>'
         + ("".join(table_rows) if table_rows else '<tr><td colspan="6">No reports yet.</td></tr>')
         + "</tbody></table></section>"
@@ -642,9 +662,15 @@ def register_quality_span_attributes(report: QualityReport) -> None:
     """Attach quality summary metrics to the current trace span."""
     summary = report.summary
     set_span_attribute("quality.record_count", int(summary.get("record_count", 0)))
-    set_span_attribute("quality.average_token_count", float(summary.get("average_token_count", 0.0)))
-    set_span_attribute("quality.average_entity_density", float(summary.get("average_entity_density", 0.0)))
-    set_span_attribute("quality.average_macron_integrity", float(summary.get("average_macron_integrity", 0.0)))
+    set_span_attribute(
+        "quality.average_token_count", float(summary.get("average_token_count", 0.0))
+    )
+    set_span_attribute(
+        "quality.average_entity_density", float(summary.get("average_entity_density", 0.0))
+    )
+    set_span_attribute(
+        "quality.average_macron_integrity", float(summary.get("average_macron_integrity", 0.0))
+    )
     set_span_attribute("quality.quality_score", float(summary.get("quality_score", 0.0)))
     set_span_attribute("quality.validation_failed", int(summary.get("validation_failed", 0)))
     set_span_attribute("quality.drift_count", len(report.drift))

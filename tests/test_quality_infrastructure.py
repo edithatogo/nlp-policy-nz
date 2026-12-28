@@ -78,6 +78,8 @@ def test_pixi_quality_tasks_exist() -> None:
 
     for task in ["lint", "format", "coverage", "mutation", "profile", "typecheck"]:
         assert task in tasks
+    assert tasks["typecheck"] == "basedpyright src"
+    assert tasks["typecheck-ci"].startswith("basedpyright src/")
     for dependency in ["pytest-cov", "basedpyright"]:
         assert dependency in dependencies
     assert "mutatest" not in dependencies

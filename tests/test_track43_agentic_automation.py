@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
+
+import pytest
+import yaml
 
 from nlp_policy_nz.automation import agentic
 
@@ -49,6 +54,46 @@ def test_track43_registry_and_plan_are_in_sync() -> None:
     assert "self-healing CI" in plan
     assert "agent-review" in docs
     assert "self-healing" in docs
+
+
+@pytest.mark.parametrize(
+    ("status", "returncode"),
+    [("success", 0), ("failure", 1), ("skipped", 1), ("cancelled", 1), (None, 1)],
+)
+def test_review_requires_evidence_for_every_gate(tmp_path, status, returncode) -> None:
+    """The CLI reports incomplete checks even if every supplied result passed."""
+    checks = {"ruff": {"status": "success"}, "smoke-tests": {"status": "success"}}
+    if status is not None:
+        checks["basedpyright"] = {"status": status}
+    evidence = tmp_path / "checks.json"
+    evidence.write_text(json.dumps(checks), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, "scripts/agent_review.py", "--checks-json", str(evidence), "--markdown"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == returncode, result.stderr
+    assert f"`basedpyright`: {'FAIL' if returncode else 'PASS'}" in result.stdout
+    assert ("Outcome: approve" in result.stdout) == (returncode == 0)
+
+
+def test_review_renders_actual_read_only_gate_outcomes() -> None:
+    """Connect every result to an executed check, never to a constant."""
+    workflow = yaml.safe_load((ROOT / ".github/workflows/agent-review.yml").read_text())
+    job = workflow["jobs"]["review"]
+    assert job.get("permissions", workflow["permissions"]) == {"contents": "read"}
+    steps = {step["id"]: step for step in job["steps"] if "id" in step}
+    for key, task in {
+        "ruff": "lint-ci",
+        "basedpyright": "typecheck",
+        "smoke": "test -- tests/test_smoke.py tests/test_track43_agentic_automation.py -q",
+    }.items():
+        assert steps[key]["run"] == f"pixi run --as-is -e py312 {task}"
+        assert not steps[key].get("continue-on-error")
+        assert f"steps.{key}.outcome" in steps["summary"]["run"]
+    assert "GITHUB_STEP_SUMMARY" in steps["summary"]["run"]
 
 
 def test_track43_automation_helpers_cover_review_fix_and_judge(tmp_path, monkeypatch) -> None:

@@ -10,10 +10,12 @@ from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
-from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from nlp_policy_nz.training.eval import exact_match, token_f1
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 Runner = Callable[..., subprocess.CompletedProcess[str]]
 
@@ -133,10 +135,7 @@ def _read_text(path: Path) -> str:
 
 
 def _plan_is_complete(plan_text: str) -> bool:
-    task_rows = [
-        match.group("status")
-        for match in _TASK_ROW_RE.finditer(plan_text)
-    ]
+    task_rows = [match.group("status") for match in _TASK_ROW_RE.finditer(plan_text)]
     return bool(task_rows) and all(status == "x" for status in task_rows)
 
 
@@ -247,19 +246,18 @@ def evaluate_judge_run(cases: Sequence[Mapping[str, str]]) -> dict[str, Any]:
         model_id = case["model_id"]
         prediction = case["prediction"]
         reference = case["reference"]
+        exact = exact_match(prediction, reference)
+        f1 = token_f1(prediction.split(), reference.split())
         case_metrics = {
             "model_id": model_id,
             "task": case.get("task", "general"),
             "prompt": case.get("prompt", ""),
             "prediction": prediction,
             "reference": reference,
-            "exact_match": exact_match(prediction, reference),
-            "token_f1": token_f1(prediction.split(), reference.split()),
+            "exact_match": exact,
+            "token_f1": f1,
+            "judge_score": round((exact + f1) / 2, 6),
         }
-        case_metrics["judge_score"] = round(
-            (case_metrics["exact_match"] + case_metrics["token_f1"]) / 2,
-            6,
-        )
         per_model[model_id].append(case_metrics)
 
     ranked_models = []
