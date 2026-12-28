@@ -20,3 +20,8 @@
 ## Evidence Boundary
 
 Repo-side agent workflow configs, scripts, and documentation satisfy planning and deterministic evidence. Live agent execution on actual PRs/CI runs requires GitHub token permissions and agent runtime availability.
+
+## Review integrity follow-up
+
+- [x] Run the existing Ruff, BasedPyright and smoke checks in the required review job and use their real outcomes. [ed4a1ae]
+- [x] Test missing and failing evidence, keep the summary read-only and document its scope. [ed4a1ae]
