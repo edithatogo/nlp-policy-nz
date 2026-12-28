@@ -527,7 +527,7 @@ async def _shutdown_event() -> None:
             "config_hash": config_hash(
                 {
                     "runtime": asdict(_settings),
-                    "feature_flags": _feature_flags.__dict__,
+                    "feature_flags": asdict(_feature_flags),
                     "security": {
                         "auth_required": _security_settings.auth_required,
                         "api_keys_path": str(_security_settings.api_keys_path),
@@ -685,7 +685,7 @@ async def _startup_event() -> None:
         "config_hash": config_hash(
             {
                 "runtime": asdict(_settings),
-                "feature_flags": _feature_flags.__dict__,
+                "feature_flags": asdict(_feature_flags),
                 "security": {
                     "auth_required": _security_settings.auth_required,
                     "api_keys_path": str(_security_settings.api_keys_path),
