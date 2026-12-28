@@ -67,6 +67,19 @@ Track issue: [#201](https://github.com/edithatogo/nlp-policy-nz/issues/201)
   were rejected and passed on reversal. Both native image builds and
   the receiving CI checks remain open. Keep publication on hold.
 
+## Receiving checks for PR 436, 28 December 2026
+
+- [~] Use the reviewed [shared installer](https://github.com/edithatogo/repository-standards/pull/735)
+  at `7da6e0cf383c478b38edacea404e1a41afe4710d`.
+  Project constraints had interrupted setup before the check. The isolated
+  installer passed in this project with uv 0.13.10. Keep full history and
+  the existing profile. Verify the hosted result on this revision.
+- [~] Use the base image's pip to target the selected interpreter. The
+  locked Pixi environment has no pip module. The offline install passed
+  with its build tools, and both the package metadata and launcher used
+  the intended Python 3.12 environment. Eleven focused CI and container
+  tests passed. Keep both hosted image builds and publication gates intact.
+
 ## Phase 0: PR fast lane ([#216](https://github.com/edithatogo/nlp-policy-nz/issues/216))
 
 - [ ] Task: Red — workflow contract tests / documented matrix assertions

@@ -98,8 +98,8 @@ def test_track38_docker_artifacts_are_structured() -> None:
     assert "pixi install --locked -e py312 --skip-with-deps scalene" in amd
     assert "--skip wandb --skip gradio" in amd
     install = (
-        "RUN --network=none python -m pip install --no-index --no-deps "
-        "--no-build-isolation --no-cache-dir ."
+        'RUN --network=none /usr/local/bin/python -m pip --python "$(command -v python)" '
+        "install --no-index --no-deps --no-build-isolation --no-cache-dir ."
     )
     assert install in steps
     assert builder.index("pixi install") < builder.index(install)

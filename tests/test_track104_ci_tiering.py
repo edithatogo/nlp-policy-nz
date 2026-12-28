@@ -19,8 +19,8 @@ def test_privacy_workflow_keeps_its_full_history_gate():
     assert "profile: ${{ inputs.profile || 'repository' }}" in workflow
     action = "edithatogo/repository-standards/.github/actions/privacy-secrets@"
     (pin,) = re.findall(re.escape(action) + r"([a-f0-9]{40})(?=\s|$)", workflow)
-    # The former pin missed the reviewed public examples in a full scan.
-    assert pin != "985503bc8eae58e7d6ef36a6e5427d0077e0193c"
+    # Pin the reviewed installer that ignores project constraints during setup.
+    assert pin == "7da6e0cf383c478b38edacea404e1a41afe4710d"
 
 
 def test_full_matrix_is_not_pull_request_triggered():

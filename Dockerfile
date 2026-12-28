@@ -60,9 +60,10 @@ RUN set -eu; \
         *) exit 1 ;; \
     esac
 
-# Only the selected environment exists. Use its locked build tools and runtime.
+# The selected environment has the locked build backend but may not have pip.
+# Use the pinned image's pip to install into that interpreter without a download.
 ENV PATH=/app/.venv/bin:/app/.pixi/envs/py312/bin:/opt/pixi/bin:$PATH
-RUN --network=none python -m pip install --no-index --no-deps --no-build-isolation --no-cache-dir .
+RUN --network=none /usr/local/bin/python -m pip --python "$(command -v python)" install --no-index --no-deps --no-build-isolation --no-cache-dir .
 
 FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017 AS runtime
 
