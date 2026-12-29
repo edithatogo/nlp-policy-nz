@@ -108,7 +108,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: python -m pip install --disable-pip-version-check --no-input "uv==0.8.15"
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: cloud-ocr-plan-${{ github.run_id }}
           path: .tmp/cloud-ocr
@@ -130,7 +130,7 @@ jobs:
         with:
           egress-policy: audit
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: cloud-ocr-dispatch-${{ github.run_id }}
           path: .tmp/cloud-ocr
@@ -166,11 +166,11 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: python -m pip install --disable-pip-version-check --no-input "uv==0.8.15"
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: cloud-ocr-dispatch-${{ github.run_id }}
           path: .tmp/cloud-ocr
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: cloud-ocr-worker-results-${{ github.run_id }}
           path: .tmp/cloud-ocr
@@ -194,7 +194,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: python -m pip install --disable-pip-version-check --no-input "uv==0.8.15"
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: cloud-ocr-collected-${{ github.run_id }}
           path: .tmp/cloud-ocr
@@ -224,7 +224,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: python -m pip install --disable-pip-version-check --no-input "uv==0.8.15"
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: cloud-ocr-reconciled-${{ github.run_id }}
           path: .tmp/cloud-ocr
@@ -249,7 +249,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: python -m pip install --disable-pip-version-check --no-input "uv==0.8.15"
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: cloud-ocr-reconciled-${{ github.run_id }}
           path: .tmp/cloud-ocr
@@ -279,15 +279,15 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: python -m pip install --disable-pip-version-check --no-input "uv==0.8.15"
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: cloud-ocr-reconciled-${{ github.run_id }}
           path: .tmp/cloud-ocr/reconciled
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: cloud-ocr-run-report-${{ github.run_id }}
           path: .tmp/cloud-ocr/report
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: cloud-ocr-pilot-gate-${{ github.run_id }}
           path: .tmp/cloud-ocr/gate
