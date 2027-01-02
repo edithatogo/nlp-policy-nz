@@ -306,3 +306,10 @@ conflicts = [
     [{ extra = "vllm" }, { extra = "api" }],
     [{ extra = "vllm" }, { extra = "ml" }],
 ]
+
+[tool.ty.environment]
+python-version = "3.12"
+python-platform = "linux"
+
+[tool.ty.src]
+include = ["src"]
